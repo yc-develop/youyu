@@ -106,7 +106,7 @@ function portfolioTrendCard(p, opts) {
     metrics: [
       { lab: '区间收益金额', cls: pnlClass(pnl), value: pnlText(pnl, { compact: true }) },
       { lab: '最大回撤率', cls: 'loss', value: fmtPct(tw.maxDrawdown, 2) },
-      { lab: '年化收益率（时间加权）', cls: pnlClass(tw.annualized), value: fmtPct(tw.annualized, 2) },
+      { lab: '区间年化收益率', cls: pnlClass(tw.annualized), value: fmtPct(tw.annualized, 2) },
       { lab: '正收益天数', cls: '', value: (tw.positiveRate * 100).toFixed(0) + '%' }
     ],
     period: days,

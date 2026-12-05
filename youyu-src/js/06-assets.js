@@ -132,7 +132,7 @@ function glossaryHTML(scope) {
     ['区间收益金额', '所选区间的收益金额。'],
     ['区间收益率', '所选区间的时间加权收益率。'],
     ['最大回撤率', '所选区间资产曲线从峰值到谷值的最大回落比例。'],
-    ['年化收益率（时间加权）', '按所选区间的时间加权收益率折算的年化收益率。'],
+    ['区间年化收益率', '按所选区间的时间加权收益率折算的年化收益率。'],
     ['记账天数', '最早一条记录至今的自然日天数。']
   ];
   const items = scope === 'account' ? accountItems : instrumentItems;
@@ -265,9 +265,9 @@ function accountChartCard(am) {
     const psPnl = ps.pnl;
     metricItems = [
       { lab: '区间收益金额', cls: pnlClass(psPnl), value: pnlText(psPnl, { compact: true, currency: a.currency }) },
-      { lab: '区间收益率（时间加权）', cls: pnlClass(tw.totalReturn), value: fmtPct(tw.totalReturn, 2) },
+      { lab: '区间收益率', cls: pnlClass(tw.totalReturn), value: fmtPct(tw.totalReturn, 2) },
       { lab: '最大回撤率', cls: 'loss', value: fmtPct(tw.maxDrawdown, 2) },
-      { lab: '年化收益率（时间加权）', cls: pnlClass(tw.annualized), value: fmtPct(tw.annualized, 2) }
+      { lab: '区间年化收益率', cls: pnlClass(tw.annualized), value: fmtPct(tw.annualized, 2) }
     ];
   } else {
     chartHTML = chartEmptyHTML('还没有足够的历史数据', 174);
