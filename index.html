@@ -353,7 +353,7 @@ ul,ol{margin:0;padding:0;list-style:none}
   font-size:10.5px;font-weight:700;letter-spacing:-.02em;color:var(--ink-2);
   background:var(--surface-3);border:1px solid rgba(255,255,255,.055);
 }
-.h-icon.img{color:#fff;border:0;background:linear-gradient(145deg,var(--hc1),var(--hc2));box-shadow:0 6px 14px -9px #000}
+.h-icon.img{color:#fff;border:0;background:linear-gradient(145deg,var(--hc1),var(--hc2));box-shadow:0 6px 14px -9px #000;text-shadow:0 1px 1px rgba(0,0,0,.28)}
 .h-main{flex:1;min-width:0}
 .h-name{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .h-sub{font-size:9px;color:var(--faint);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1372,7 +1372,7 @@ html[data-theme="light"] .mr-arrow,
 html[data-theme="light"] .setting-value .icon,
 html[data-theme="light"] .scheme-manage-row .chev .icon{color:rgba(16,24,40,.25)}
 html[data-theme="light"] .acct-chevron .icon{color:rgba(16,24,40,.25)}
-html[data-theme="light"] .h-icon{background:var(--surface-3);border-color:rgba(16,24,40,.06)}
+html[data-theme="light"] .h-icon:not(.img){background:var(--surface-3);border-color:rgba(16,24,40,.06)}
 html[data-theme="light"] .segmented{background:#e9edf2;border-color:rgba(16,24,40,.04)}
 html[data-theme="light"] .segmented .seg{color:var(--muted)}
 html[data-theme="light"] .segmented .seg.active{
@@ -1616,7 +1616,7 @@ html[data-theme="light"] .acct-icon.brand{border-color:rgba(16,24,40,.1);box-sha
 'use strict';
 
 const APP_NAME = '有余';
-const APP_VERSION = '6.5.92';
+const APP_VERSION = '6.5.93';
 // 沿用旧存储键，避免改名后已有本地账本丢失
 const STORE_KEY = 'yingji.portfolio.v1';
 const DEMO_STORE_KEY = 'yingji.demo.v1';
