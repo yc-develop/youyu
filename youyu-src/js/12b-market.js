@@ -219,6 +219,22 @@ async function refreshQuoteForInstrument(id, opts) {
   }
 }
 let refreshAllRunning = false;
+let refreshAllProgress = { running: false, label: '' };
+
+function refreshAllButtonHTML() {
+  const p = refreshAllProgress;
+  return '<button class="quick-item teal' + (p.running ? ' busy' : '') + '" data-action="refresh-all-quotes"' + (p.running ? ' disabled' : '') + '>' +
+    icon('refresh') + esc(p.running ? (p.label || '刷新中…') : '刷新全部行情') + '</button>';
+}
+
+function setRefreshProgress(running, label) {
+  refreshAllProgress = { running: !!running, label: label || '' };
+  const btn = document.querySelector('[data-action="refresh-all-quotes"]');
+  if (!btn) return;
+  btn.classList.toggle('busy', !!running);
+  btn.disabled = !!running;
+  btn.innerHTML = icon('refresh') + esc(running ? (label || '刷新中…') : '刷新全部行情');
+}
 async function refreshAllMarketQuotes(btn) {
   if (refreshAllRunning) return;
   const ids = [];
@@ -231,15 +247,13 @@ async function refreshAllMarketQuotes(btn) {
   }
   refreshAllRunning = true;
   let hist = null;
-  const setLabel = t => { if (btn && btn.isConnected) btn.innerHTML = icon('refresh') + esc(t); };
-  if (btn) { btn.classList.add('busy'); btn.disabled = true; }
-  setLabel('刷新中 0/' + ids.length);
+  setRefreshProgress(true, '刷新中 0/' + ids.length);
   let ok = 0;
   try {
     for (let k = 0; k < ids.length; k++) {
       const done = await refreshQuoteForInstrument(ids[k], { silent: true });
       if (done) ok++;
-      setLabel('刷新中 ' + (k + 1) + '/' + ids.length);
+      setRefreshProgress(true, '刷新中 ' + (k + 1) + '/' + ids.length);
       await new Promise(resolve => setTimeout(resolve, 160));
     }
     state.meta = state.meta || {};
@@ -252,13 +266,13 @@ async function refreshAllMarketQuotes(btn) {
       if (i.market && i.market.code && !i.market.historyLoaded) pending.push(i.id);
     }));
     if (pending.length) {
-      setLabel('补历史 0/' + pending.length);
+      setRefreshProgress(true, '补历史 0/' + pending.length);
       let fixed = 0;
       for (let k = 0; k < pending.length; k++) {
         await ensureInstrumentHistory(pending[k], { noRefresh: true });
         const inst = instrumentById(pending[k]);
         if (inst && inst.market && inst.market.historyLoaded) fixed++;
-        setLabel('补历史 ' + (k + 1) + '/' + pending.length);
+        setRefreshProgress(true, '补历史 ' + (k + 1) + '/' + pending.length);
         await new Promise(resolve => setTimeout(resolve, 120));
       }
       hist = { total: pending.length, fixed: fixed };
@@ -268,7 +282,7 @@ async function refreshAllMarketQuotes(btn) {
     console.warn('批量刷新行情失败', e);
   } finally {
     refreshAllRunning = false;
-    if (btn) { btn.classList.remove('busy'); btn.disabled = false; }
+    setRefreshProgress(false);
   }
   const failed = ids.length - ok;
   const parts = [];

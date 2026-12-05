@@ -203,7 +203,6 @@ function flowDiagramHTML(flow, opts) {
   const id = o.id || '';
   const periodKey = o.periodKey || 'all';
   const periods = o.periods || ['all'];
-  const periodLabel = f.periodLabel || flowPeriodLabel(periodKey);
   const isInstrument = !!o.isInstrument;
   const allTime = periodKey === 'all';
   const hasFx = (o.currency || f.currency || baseCurrency()) !== baseCurrency();
@@ -217,14 +216,11 @@ function flowDiagramHTML(flow, opts) {
     in: allTime ? '累计转入' : '本期转入',
     out: allTime ? '累计转出' : '本期转出',
     net: '净投入本金',
-    profit: hasFx ? (allTime ? '含汇兑累计收益' : '含汇兑本期收益') : (allTime ? '累计收益' : '本期收益'),
+    profit: hasFx && state.settings.considerFx ? (allTime ? '含汇兑累计收益' : '含汇兑本期收益') : (allTime ? '累计收益' : '本期收益'),
     opening: '期初资产', ending: '期末资产'
   };
   const showDividend = isInstrument && Number(f.dividend) > 0;
   const showFee = isInstrument && Number(f.fees) > 0;
-  const flowFormula = isInstrument
-    ? '期初市值 + ' + flowLabels.net + ' + ' + flowLabels.profit + ' = 期末市值'
-    : '期初资产 + ' + flowLabels.net + ' + ' + flowLabels.profit + ' = 期末资产';
   const profitSub = '';
   const node = (field, cls, label, valueHtml, extra) => {
     return '<div class="flow-node ' + cls + '"><span class="l">' + label + '</span><span class="v">' + valueHtml + '</span>' + (extra || '') + '</div>';
@@ -233,7 +229,7 @@ function flowDiagramHTML(flow, opts) {
     periods.map(p => '<button class="chip ' + (p === periodKey ? 'active' : '') + '" data-action="set-flow-period" data-scope="' + esc(scope) + '" data-id="' + esc(id) + '" data-period="' + esc(p) + '">' + flowPeriodLabel(p) + '</button>').join('') +
     '</div>' : '';
   return '<div class="flow-card card">' +
-    '<div class="card-head" style="padding:0"><div><h2>资金流</h2><div class="sub">' + esc(periodLabel) + ' · ' + flowFormula + '</div></div></div>' +
+    '<div class="card-head" style="padding:0"><div><h2>资金流</h2></div></div>' +
     periodChips +
     '<div class="flow-diagram">' +
       '<svg class="flow-svg" viewBox="0 0 100 100" preserveAspectRatio="none">' +
@@ -253,6 +249,25 @@ function flowDiagramHTML(flow, opts) {
     '</div>' +
     '<div class="flow-legend"><span class="dot"></span>' + flowLabels.net + ' + ' + flowLabels.profit + ' = 期末 − 期初' + (!isInstrument && (showDividend || showFee) ? ' · 分红/费用已计入' + flowLabels.profit : '') + '</div>' +
     flowSplitHTML(f, { isInstrument, allTime, money }) +
+  '</div>';
+}
+
+/* ---------- 详情页折线卡片（账户 / 组合走势共用一套显示代码） ---------- */
+function chartCardHTML(cfg) {
+  const c = cfg || {};
+  const periods = [30, 90, 365, 0];
+  const labels = { 30: '近1月', 90: '近3月', 365: '近1年', 0: '全部' };
+  const metrics = c.metrics || [];
+  const mode = c.mode || null;
+  return '<div class="detail-chart-card' + (c.cardClass ? ' ' + c.cardClass : '') + '">' +
+    '<div class="chart-head"><div><h2>' + esc(c.title) + '</h2><div class="sub">' + esc(c.sub || '') + '</div></div></div>' +
+    (c.chart || '') +
+    (metrics.length ? '<div class="metrics">' + metrics.map(m => '<div class="metric"><div class="lab">' + esc(m.lab) + '</div><div class="val' + (m.cls ? ' ' + m.cls : '') + '">' + m.value + '</div></div>').join('') + '</div>' : '') +
+    '<div class="period-row"><div class="segmented small">' +
+      periods.map(d => '<button class="seg ' + (c.period === d ? 'active' : '') + '" data-action="' + c.periodAction + '" data-value="' + d + '">' + labels[d] + '</button>').join('') +
+    '</div>' +
+      (mode ? '<div class="segmented small chart-toggle">' + mode.options.map(o => '<button class="seg ' + (mode.value === o.value ? 'active' : '') + '" data-action="' + mode.action + '" data-value="' + o.value + '">' + esc(o.label) + '</button>').join('') + '</div>' : '') +
+    '</div>' +
   '</div>';
 }
 

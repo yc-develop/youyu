@@ -74,7 +74,6 @@ function portfolioTrendCard(p, opts) {
   const pnl = sum(series.pnls.slice(Math.max(1, daily.n - 1 - (days || daily.n - 1))));
   const title = o.title || '组合走势';
   const scope = o.scopeName || '全部资产';
-  const labels = { 30: '1月', 90: '3月', 365: '1年', 0: '全部' };
   const lookback = days || daily.n - 1;
   const start = Math.max(1, daily.n - 1 - lookback);
   let points = [];
@@ -95,27 +94,25 @@ function portfolioTrendCard(p, opts) {
       mode: metric === 'amount' ? 'amount' : 'percent',
       currency: baseCurrency(),
       color: (metric === 'amount' ? pnl : tw.totalReturn) >= 0 ? '#ff5d6c' : '#35d39a',
-      height: 156, baseline: true,
+      height: 174, baseline: true,
       aria: scope + (metric === 'amount' ? '收益金额走势' : '收益率走势')
     });
-  } else chart = chartEmptyHTML('还没有足够的历史数据', 156);
-  const pill = metric === 'amount' ? pnlText(pnl, { compact: true }) : fmtPct(tw.totalReturn, 2);
-  const sub = metric === 'amount' ? '累计收益金额' : '时间加权收益率';
-  return '<section class="detail-chart-card" style="margin:14px 0 0;border-radius:20px">' +
-    '<div class="chart-head"><div><h2>' + esc(title) + '</h2><div class="sub">' + sub + ' · ' + esc(scope) + ' · ' + (state.settings.considerFx ? '含汇率影响' : '不含汇率影响') + '</div></div>' +
-      '<span class="pill-btn" style="height:26px;font-size:9px;padding:0 9px">' + icon('trendUp') + pill + '</span></div>' +
-    chart +
-    '<div class="trend-metric-row"><div class="segmented small" style="width:112px"><button class="seg ' + (metric === 'amount' ? 'active' : '') + '" data-action="set-trend-metric" data-value="amount">金额</button><button class="seg ' + (metric === 'percent' ? 'active' : '') + '" data-action="set-trend-metric" data-value="percent">收益率</button></div>' +
-      '<span class="tiny">更新至 ' + shortDate(todayKey()) + '</span></div>' +
-    '<div class="metrics">' +
-      '<div class="metric"><div class="lab">区间收益金额</div><div class="val ' + pnlClass(pnl) + '">' + pnlText(pnl, { compact: true }) + '</div><div class="sub">金额</div></div>' +
-      '<div class="metric"><div class="lab">最大回撤率</div><div class="val loss">' + fmtPct(tw.maxDrawdown, 2) + '</div><div class="sub">时间加权</div></div>' +
-      '<div class="metric"><div class="lab">年化收益率（时间加权）</div><div class="val ' + pnlClass(tw.annualized) + '">' + fmtPct(tw.annualized, 2) + '</div><div class="sub">时间加权</div></div>' +
-      '<div class="metric"><div class="lab">正收益天数</div><div class="val">' + (tw.positiveRate * 100).toFixed(0) + '%</div><div class="sub">胜率</div></div>' +
-    '</div>' +
-    '<div class="period-row"><div class="segmented small">' + [30, 90, 365, 0].map(d => '<button class="seg ' + (days === d ? 'active' : '') + '" data-action="set-trend-period" data-value="' + d + '">' + labels[d] + '</button>').join('') + '</div>' +
-      '<span class="tiny">' + (metric === 'amount' ? '累计盈亏' : '时间加权') + '</span></div>' +
-  '</section>';
+  } else chart = chartEmptyHTML('还没有足够的历史数据', 174);
+  const rangeText = points.length ? dateRangeLabel(points[0].date, points[points.length - 1].date) : '';
+  return chartCardHTML({
+    title: title,
+    sub: rangeText || '暂无数据',
+    chart: chart,
+    metrics: [
+      { lab: '区间收益金额', cls: pnlClass(pnl), value: pnlText(pnl, { compact: true }) },
+      { lab: '最大回撤率', cls: 'loss', value: fmtPct(tw.maxDrawdown, 2) },
+      { lab: '年化收益率（时间加权）', cls: pnlClass(tw.annualized), value: fmtPct(tw.annualized, 2) },
+      { lab: '正收益天数', cls: '', value: (tw.positiveRate * 100).toFixed(0) + '%' }
+    ],
+    period: days,
+    periodAction: 'set-trend-period',
+    mode: { action: 'set-trend-metric', value: metric, options: [{ value: 'amount', label: '金额' }, { value: 'percent', label: '收益率' }] }
+  });
 }
 
 function openGroupDetailSheet(groupId, schemeId) {

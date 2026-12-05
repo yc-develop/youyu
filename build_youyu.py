@@ -18,8 +18,8 @@ def build(template_name, style_names, outputs):
         print('built', out, f'{out.stat().st_size / 1024:.1f} KB')
 
 
-# 手机版：保持原入口与单文件
-build('template.html', ['styles.css'], [root / 'youyu.html', root / 'index.html'])
+# 手机版：GitHub Pages 入口就是 index.html
+build('template.html', ['styles.css'], [root / 'index.html'])
 
 
 print('js parts', len(parts))

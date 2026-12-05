@@ -8,7 +8,7 @@ const APP_VERSION = '6.5.92';
 // 沿用旧存储键，避免改名后已有本地账本丢失
 const STORE_KEY = 'yingji.portfolio.v1';
 const DEMO_STORE_KEY = 'yingji.demo.v1';
-const THEME_KEY = 'yingji.theme.v1';
+const THEME_KEY = 'yingji.theme.v2';
 const SCHEMA = 3;
 const DAY_MS = 86400000;
 
@@ -80,7 +80,7 @@ function applyTheme() {
   try { saved = localStorage.getItem(THEME_KEY); } catch (e) {}
   const theme = saved === 'light' || saved === 'dark'
     ? saved
-    : (state && state.settings && state.settings.theme === 'light' ? 'light' : 'dark');
+    : ((state && state.settings && state.settings.theme) === 'dark' ? 'dark' : 'light');
   if (state && state.settings) state.settings.theme = theme;
   document.documentElement.dataset.theme = theme;
   document.documentElement.style.colorScheme = theme;

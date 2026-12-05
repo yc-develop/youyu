@@ -52,7 +52,7 @@ function normalizeState(obj) {
   obj.settings.tolerance = Number.isFinite(Number(obj.settings.tolerance)) ? Number(obj.settings.tolerance) : 3;
   obj.settings.hideAmounts = !!obj.settings.hideAmounts;
   obj.settings.hideBig = !!obj.settings.hideBig;
-  obj.settings.theme = obj.settings.theme === 'light' ? 'light' : 'dark';
+  obj.settings.theme = obj.settings.theme === 'dark' ? 'dark' : 'light';
   obj.accountTypes = normalizeTypeList(obj.accountTypes, DEFAULT_ACCOUNT_TYPES, 'account');
   obj.instrumentTypes = normalizeTypeList(obj.instrumentTypes, DEFAULT_INSTRUMENT_TYPES, 'instrument');
   const validAccountTypes = new Set(obj.accountTypes.map(t => t.id));
@@ -234,7 +234,7 @@ function loadState() {
     return state;
   }
   const demoState = readStoredState(DEMO_STORE_KEY);
-  if (demoState) {
+  if (demoState && demoState.meta && demoState.meta.seedVersion === DEMO_SEED_VERSION) {
     state = demoState;
     demoMode = true;
     ensureRates();

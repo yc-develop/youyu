@@ -42,11 +42,6 @@ function handleAction(action, el) {
       toast(state.settings.hideBig ? '已只隐藏大数字' : '已显示大数字', 'success');
       return;
     case 'toggle-theme': state.settings.theme = state.settings.theme === 'light' ? 'dark' : 'light'; try { localStorage.setItem(THEME_KEY, state.settings.theme); } catch (e) {} applyTheme(); saveSettings(); refreshPage(); toast(state.settings.theme === 'light' ? '已切换到日间模式' : '已切换到夜间模式', 'success'); return;
-    case 'toggle-fx':
-      state.settings.considerFx = !state.settings.considerFx;
-      saveState();
-      toast(state.settings.considerFx ? '已计入汇率影响' : '已按本币价格统计', 'success');
-      refreshPage(); return;
 
     case 'open-add-account':
       closeAllSheets(); setTimeout(() => openAccountForm(), 50); return;

@@ -291,7 +291,7 @@ function openRecordChooser(accountId, instrumentId) {
 }
 function fxRateFieldHTML(ccy, full, value) {
   if (!ccy || ccy === 'CNY') return '';
-  return fieldHTML({ id: 'record-fxrate', label: '成交汇率（可选）', value: value == null ? '' : value, placeholder: '留空则按日期自动取汇率', unit: 'CNY / ' + ccy, inputmode: 'decimal', full: !!full, hint: '用于计算这笔交易的汇兑损益' });
+  return fieldHTML({ id: 'record-fxrate', label: '成交汇率（可选）', value: value == null ? '' : value, placeholder: '留空则按日期自动取汇率', unit: 'CNY / ' + ccy, inputmode: 'decimal', full: !!full, hint: '用于把成交金额折算为本币成本' });
 }
 
 function editableRecordTypes(type, instrumentId) {

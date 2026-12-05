@@ -28,13 +28,14 @@ function renderAssetsPage() {
     if (!ms.length) return;
     const total = sum(ms, m => m.marketBase);
     accountList += '<div class="list-card">' +
-      '<div class="account-group-label"><span>' + g.title + '</span><span>' + fmtMoney(total) + ' · ' + ms.length + ' 个</span></div>' +
+      '<div class="account-group-label"><span>' + g.title + '</span><span>' + fmtMoney(total) + '</span></div>' +
       ms.map(accountRowHTML).join('') + '</div>';
   });
   if (!accountList) {
     accountList = '<div class="list-card">' + emptyBlock('还没有账户', '先添加支付宝、银行卡或证券账户，开始记录你的资产。', '<button class="btn primary sm" data-action="open-add-account">' + icon('plus') + '添加账户</button>', 'wallet') + '</div>';
   }
-  return pageTop({
+  return (demoMode ? '<div class="demo-stamp" aria-hidden="true"><span>示例数据</span><em>DEMO</em></div>' : '') +
+  pageTop({
     eyebrow: 'PORTFOLIO OVERVIEW',
     title: '资产',
     sub: '把每一笔钱，放在看得见的地方。',
@@ -58,16 +59,14 @@ function renderAssetsPage() {
       '<div class="hero-stat"><div class="lab">可用现金</div><div class="val">' + fmtMoney(p.cash, { compact: true }) + '</div></div>' +
       '<div class="hero-stat"><div class="lab">持仓市值</div><div class="val">' + fmtMoney(p.holdings, { compact: true }) + '</div></div>' +
     '</div>' +
-    '<div class="hero-note">' + icon('swap') + '<span>按固定汇率折算，不计入收益</span><span class="faint">' + baseCurrency() + '</span></div>' +
   '</section>' +
   '<div class="quick-grid">' +
     '<button class="quick-item" data-action="open-record-picker">' + icon('plus') + '记一笔</button>' +
-    '<button class="quick-item teal" data-action="refresh-all-quotes">' + icon('refresh') + '刷新全部行情</button>' +
+    refreshAllButtonHTML() +
     '<button class="quick-item blue" data-action="go" data-href="#/calendar">' + icon('calendar') + '收益日历</button>' +
     '<button class="quick-item violet" data-action="go" data-href="#/rebalance">' + icon('scale') + '再平衡</button>' +
   '</div>' +
-  '<div class="asset-toolbar"><div class="left"><span class="dot"></span>共 ' + p.accounts.length + ' 个账户 · ' + p.positions + ' 个持仓</div>' +
-    (demoMode ? '<div class="right"><span class="faint tiny">' + (state.meta && state.meta.demoHydrated ? '示例数据' : '示例同步中') + '</span></div>' : '') + '</div>' +
+  '<div class="asset-toolbar"><div class="left"><span class="dot"></span>共 ' + p.accounts.length + ' 个账户 · ' + p.positions + ' 个持仓</div>' + '</div>' +
   '<section class="section" style="margin-top:10px"><div class="section-head"><div><h2>账户</h2></div><button class="text-btn" data-action="open-add-account">' + icon('plus') + '新增</button></div>' +
     '<div class="stack-8">' + accountList + '</div></section>' +
   '<div class="version">数据仅保存在本机浏览器 · 建议定期导出备份<br>' + esc(APP_NAME) + ' · ' + (state.meta && state.meta.name ? state.meta.name : '我的投资组合') + '</div>';
@@ -91,11 +90,11 @@ function glossaryHTML(scope) {
     ['期末持仓市值', '期末持仓数量 × 期末价格；不含已收分红与标的费用。'],
     ['交易盈亏', '浮动盈亏 + 累计已实现盈亏；不含现金分红与标的费用。'],
     ['移动加权平均成本', '买入成本（含费用）计入持仓成本；卖出时按卖出前的移动加权平均成本结转。剩余持仓成本 ÷ 持仓数量。'],
-    ['移动加权平均成本金额', '剩余持仓尚未结转的成本合计，等于累计买入成本减累计卖出结转成本。'],
+    ['持仓成本金额', '剩余持仓尚未结转的成本合计，等于累计买入成本减累计卖出结转成本。'],
     ['摊薄成本', '摊薄净投入 ÷ 持仓数量。把已卖出收回的现金和现金分红从总投入中扣除，反映剩余持仓的净投入成本。'],
     ['摊薄净投入', '累计净买入 − 累计现金分红；累计净买入 = 累计买入金额（含费用）− 累计卖出净额。'],
-    ['浮动盈亏', '又称持仓收益、持仓盈亏、未实现盈亏；持仓市值 − 移动加权平均成本金额，未卖出部分的价格变动损益。'],
-    ['浮动收益率', '浮动盈亏 ÷ 移动加权平均成本金额。'],
+    ['浮动盈亏', '又称持仓收益、持仓盈亏、未实现盈亏；持仓市值 − 持仓成本金额，未卖出部分的价格变动损益。'],
+    ['浮动收益率', '浮动盈亏 ÷ 持仓成本金额。'],
     ['累计已实现盈亏', '累计卖出净额 − 卖出结转成本；已落袋的买卖差价，已扣费用。'],
     ['累计已实现收益率', '累计已实现盈亏 ÷ 已卖出成本；已卖出成本 = 累计买入金额 − 剩余持仓成本。'],
     ['累计现金分红', '现金分红累计；份额分红按 0 元计入，并增加持仓数量。'],
@@ -128,10 +127,8 @@ function glossaryHTML(scope) {
     ['累计分红及利息', '现金分红、利息与现金收益合计。'],
     ['累计交易费用', '买入、卖出产生的费用合计。'],
     ['累计其他费用', '单独记录的手续费、管理费等。'],
-    ['汇兑损益', '外币资产按当前汇率与历史成本汇率折算的差额；可选择是否计入累计收益。'],
-    ['累计收益', '累计已实现盈亏 + 浮动盈亏；汇兑损益未计入时不含汇兑。'],
+    ['累计收益', '累计已实现盈亏 + 浮动盈亏。'],
     ['累计收益率（按净投入）', '累计收益 ÷ 净投入本金。'],
-    ['含汇兑累计收益', '累计收益 + 汇兑损益；当汇兑损益计入累计收益时，与累计收益相等。'],
     ['区间收益金额', '所选区间的收益金额。'],
     ['区间收益率', '所选区间的时间加权收益率。'],
     ['最大回撤率', '所选区间资产曲线从峰值到谷值的最大回落比例。'],
@@ -164,15 +161,17 @@ function renderAccountPage(accountId) {
         '<div class="dh-main"><div class="dh-name">' + esc(a.name) + '</div><div class="dh-sub"><span>' + esc(accountTypeName(a.type)) + '</span><span class="dot"></span><span>' + a.currency + '</span><span class="dot"></span><span>' + am.positions + ' 个持仓</span></div></div>' +
         '<span class="ccy" style="font-size:9px;border:1px solid var(--line);border-radius:5px;padding:3px 5px;color:var(--faint)">' + (a.note ? esc(a.note) : '账户') + '</span></div>' +
       '<div class="detail-total"><span class="cur">' + money.sym + '</span><span>' + money.main + '</span>' + (money.dec ? '<span class="cur" style="font-size:15px">.' + money.dec + '</span>' : '') + '</div>' +
-      '<div class="detail-pnl"><b class="' + pnlClass(am.profitNative) + '">' + (am.profitNative >= 0 ? '+' : '') + fmtMoney(am.profitNative, { currency: a.currency }) + '</b><span class="muted">累计收益</span><span class="' + pnlClass(am.profitNative) + '">' + (am.returnPctNative == null ? '—' : fmtPct(am.returnPctNative, 2)) + '</span><span class="muted">累计收益率（按净投入）</span>' +
-        '<span class="' + pnlClass(todayPnl) + '" style="margin-left:auto;font-size:9.5px">当日盈亏 ' + pnlText(todayPnl, { currency: a.currency }) + '</span></div>' +
+      '<div class="detail-pnl">' +
+        '<span class="pnl-pair"><span class="muted">累计收益</span><b class="' + pnlClass(am.profitNative) + '">' + (am.profitNative >= 0 ? '+' : '') + fmtMoney(am.profitNative, { currency: a.currency }) + '</b></span>' +
+        '<span class="pnl-pair"><span class="muted">累计收益率（按净投入）</span><span class="' + pnlClass(am.profitNative) + '">' + (am.returnPctNative == null ? '—' : fmtPct(am.returnPctNative, 2)) + '</span></span>' +
+        '<span class="' + pnlClass(todayPnl) + '" style="flex-basis:100%;font-size:9.5px">当日盈亏 ' + pnlText(todayPnl, { currency: a.currency }) + '</span></div>' +
       '<div class="detail-stats account-detail-stats two-row">' +
         detailStat('可用现金', fmtMoney(am.cashNative, { currency: a.currency })) +
         detailStat('持仓市值', fmtMoney(am.holdingsNative, { currency: a.currency })) +
         detailStat('持仓成本金额', fmtMoney(am.costNative, { currency: a.currency })) +
         detailStat('累计已实现盈亏', pnlText(am.realizedNativeAccount, { currency: a.currency }), pnlClass(am.realizedNativeAccount)) +
         detailStat('浮动盈亏', pnlText(am.unrealizedNative, { currency: a.currency }), pnlClass(am.unrealizedNative)) +
-        detailStat('累计收益率', pctOrDash(am.returnPctNative), pnlClass(am.returnPctNative), '按净投入') +
+        detailStat('累计收益率（按净投入）', pctOrDash(am.returnPctNative), pnlClass(am.returnPctNative)) +
       '</div>' +
     '</section>' +
     (a.currency !== baseCurrency() ? '<div class="info-banner account-fx-banner" style="margin-top:12px;margin-bottom:0">' + icon('swap') + '<div>账户统计以 <b>' + a.currency + '</b> 计价，不折算为 ' + baseCurrency() + '；组合总览仍按 ' + baseCurrency() + ' 汇总。参考汇率 1 ' + a.currency + ' = ' + fmtPrice(fxToBase(a.currency), baseCurrency()) + '。</div></div>' : '') +
@@ -220,8 +219,6 @@ function accountOverviewHTML(am) {
       positionRow('浮动盈亏', pnl(am.unrealizedNative), '账户总资产 − 净投入本金 − 累计已实现盈亏') +
       positionRow('浮动收益率', am.holdingsReturnPct == null ? '—' : '<span class="' + pnlClass(am.holdingsReturnPct) + '">' + fmtPct(am.holdingsReturnPct, 2) + '</span>', '浮动盈亏 ÷ 持仓成本金额') +
       positionRow('累计收益', pnl(am.profitNative), '累计已实现盈亏 + 浮动盈亏') +
-      (a.currency !== baseCurrency() ? positionRow('汇兑损益', pnl(am.fxPnlNative), state.settings.considerFx ? '按当前汇率折算 · 已计入累计收益' : '按当前汇率折算 · 未计入累计收益') : '') +
-      (a.currency !== baseCurrency() && !state.settings.considerFx ? positionRow('含汇兑累计收益', pnl(am.profitNative + am.fxPnlNative), '累计收益 + 汇兑损益') : '') +
       positionRow('累计收益率（按净投入）', '<span class="' + pnlClass(am.profitNative) + '">' + pctOrDash(am.returnPctNative) + '</span>', '累计收益 ÷ 净投入本金') +
       positionGroupTitle('记录') +
       positionRow('持仓数量', am.positions + ' 个', '当前有持仓的标的数') +
@@ -249,8 +246,7 @@ function accountChartCard(am) {
   const mode = ui.accountChartMode || 'value';
   const series = accountSeries(a.id);
   const n = series ? series.values.length : 0;
-  const labels = { 30: '近1月', 90: '近3月', 365: '近1年', 0: '全部' };
-  let chartHTML = '', metricsHTML = '', rangeText = '';
+  let chartHTML = '', metricItems = [], rangeText = '';
   if (series && n > 2) {
     let start = period ? Math.max(1, n - period) : 1;
     /* 曲线从账户第一笔余额开始，而不是从账本起点拉一条多年平线 */
@@ -267,22 +263,25 @@ function accountChartCard(am) {
     });
     rangeText = points.length ? dateRangeLabel(points[0].date, points[points.length - 1].date) : '';
     const psPnl = ps.pnl;
-    metricsHTML = '<div class="metrics">' +
-      '<div class="metric"><div class="lab">区间收益金额</div><div class="val ' + pnlClass(psPnl) + '">' + pnlText(psPnl, { compact: true, currency: a.currency }) + '</div><div class="sub">金额</div></div>' +
-      '<div class="metric"><div class="lab">区间收益率（时间加权）</div><div class="val ' + pnlClass(tw.totalReturn) + '">' + fmtPct(tw.totalReturn, 2) + '</div><div class="sub">时间加权</div></div>' +
-      '<div class="metric"><div class="lab">最大回撤率</div><div class="val loss">' + fmtPct(tw.maxDrawdown, 2) + '</div><div class="sub">回撤</div></div>' +
-      '<div class="metric"><div class="lab">年化收益率（时间加权）</div><div class="val ' + pnlClass(tw.annualized) + '">' + fmtPct(tw.annualized, 2) + '</div><div class="sub">时间加权</div></div>' +
-    '</div>';
+    metricItems = [
+      { lab: '区间收益金额', cls: pnlClass(psPnl), value: pnlText(psPnl, { compact: true, currency: a.currency }) },
+      { lab: '区间收益率（时间加权）', cls: pnlClass(tw.totalReturn), value: fmtPct(tw.totalReturn, 2) },
+      { lab: '最大回撤率', cls: 'loss', value: fmtPct(tw.maxDrawdown, 2) },
+      { lab: '年化收益率（时间加权）', cls: pnlClass(tw.annualized), value: fmtPct(tw.annualized, 2) }
+    ];
   } else {
     chartHTML = chartEmptyHTML('还没有足够的历史数据', 174);
   }
-  return '<div class="detail-chart-card account-chart">' +
-    '<div class="chart-head"><div><h2>收益曲线</h2><div class="sub">' + (rangeText || '记账以来') + ' · ' + a.currency + ' 计价' + (a.currency === baseCurrency() ? '' : ' · 不折算') + '</div></div>' +
-      '<div class="segmented small chart-toggle"><button class="seg ' + (mode === 'value' ? 'active' : '') + '" data-action="set-account-chart-mode" data-value="value">资产</button><button class="seg ' + (mode === 'return' ? 'active' : '') + '" data-action="set-account-chart-mode" data-value="return">收益率</button></div></div>' +
-    chartHTML + metricsHTML +
-    '<div class="period-row"><div class="segmented small">' + [30, 90, 365, 0].map(d => '<button class="seg ' + (period === d ? 'active' : '') + '" data-action="set-account-period" data-value="' + d + '">' + labels[d] + '</button>').join('') + '</div>' +
-      '<span class="tiny">' + (n > 2 ? '更新至 ' + shortDate(todayKey()) : '') + '</span></div>' +
-  '</div>';
+  return chartCardHTML({
+    cardClass: 'account-chart',
+    title: '收益曲线',
+    sub: rangeText || '记账以来',
+    chart: chartHTML,
+    metrics: metricItems,
+    period: period,
+    periodAction: 'set-account-period',
+    mode: { action: 'set-account-chart-mode', value: mode, options: [{ value: 'value', label: '资产' }, { value: 'return', label: '收益率' }] }
+  });
 }
 function dailyStartDateForIndex(series, startIdx) {
   const daily = buildDailyAnalytics();
@@ -297,7 +296,6 @@ function renderInstrumentPage(instrumentId) {
   const a = im.account;
   const money = moneyParts(im.marketNative, inst.currency);
   const records = recordsForInstrument(instrumentId).slice().reverse();
-  const isForeign = inst.currency !== baseCurrency();
   const flowPeriod = flowPeriodKey('instrument', instrumentId);
   return backHead(inst.name, '<button class="icon-btn sm" data-action="open-instrument-menu" data-id="' + esc(inst.id) + '" aria-label="更多">' + icon('more') + '</button>', '#/account/' + encodeURIComponent(a.id)) +
   '<div class="detail-body">' +
@@ -306,22 +304,23 @@ function renderInstrumentPage(instrumentId) {
         '<div class="dh-main"><div class="dh-name">' + esc(inst.name) + '</div><div class="dh-sub"><span class="instrument-symbol">' + esc(inst.symbol) + '</span><span class="dot"></span><span>' + esc(assetClassName(inst.cls)) + '</span><span class="dot"></span><span>' + esc(a.name) + '</span>' + (inst.market ? '<span class="market-connected">' + (inst.demo ? '示例' : '行情') + '</span>' : '') + '</div></div>' +
         '<span class="ccy" style="font-size:9px;border:1px solid var(--line);border-radius:5px;padding:3px 5px;color:var(--faint)">' + inst.currency + '</span></div>' +
       '<div class="detail-total"><span class="cur">' + money.sym + '</span><span>' + money.main + '</span>' + (money.dec ? '<span class="cur" style="font-size:15px">.' + money.dec + '</span>' : '') + '</div>' +
-      '<div class="detail-pnl"><b class="' + pnlClass(im.profitNativeInst) + '">' + (im.profitNativeInst >= 0 ? '+' : '') + fmtMoney(im.profitNativeInst, { currency: inst.currency }) + '</b><span class="muted">累计收益</span><span class="' + pnlClass(im.returnPctNative) + '">' + fmtPct(im.returnPctNative, 2) + '</span><span class="muted">累计收益率（按累计买入）</span>' +
-        '<span class="' + pnlClass(im.dayPnlNative) + '" style="margin-left:auto;font-size:9.5px">当日盈亏 ' + pnlText(im.dayPnlNative, { currency: inst.currency }) + ' · ' + fmtPct(im.dayPct, 2) + '</span></div>' +
+      '<div class="detail-pnl">' +
+        '<span class="pnl-pair"><span class="muted">累计收益</span><b class="' + pnlClass(im.profitNativeInst) + '">' + (im.profitNativeInst >= 0 ? '+' : '') + fmtMoney(im.profitNativeInst, { currency: inst.currency }) + '</b></span>' +
+        '<span class="pnl-pair"><span class="muted">累计收益率（按累计买入）</span><span class="' + pnlClass(im.returnPctNative) + '">' + fmtPct(im.returnPctNative, 2) + '</span></span>' +
+        '<span class="' + pnlClass(im.dayPnlNative) + '" style="flex-basis:100%;font-size:9.5px">当日盈亏 ' + pnlText(im.dayPnlNative, { currency: inst.currency }) + ' · ' + fmtPct(im.dayPct, 2) + '</span></div>' +
       '<div class="detail-stats two-row">' +
         detailStat('持仓数量', fmtQty(im.qty) + '<small>' + qtyUnit(inst.cls) + '</small>') +
-        detailStat('最新价', fmtPrice(im.price, inst.currency)) +
+        detailStat('持仓成本金额', fmtMoney(im.costNative, { currency: inst.currency })) +
         detailStat('持仓市值', fmtMoney(im.marketNative, { currency: inst.currency })) +
         detailStat('移动加权平均成本', fmtCost(im.avgCost, inst.currency)) +
         detailStat('摊薄成本', im.qty > 0 ? fmtCost(im.dilutedCost, inst.currency) : '—') +
-        detailStat('累计收益率', pctOrDash(im.returnPctNative), pnlClass(im.returnPctNative), '按累计买入') +
+        detailStat('最新价', fmtPrice(im.price, inst.currency)) +
       '</div>' +
     '</section>' +
     instrumentChartCard(im) +
     '<div class="detail-section instrument-flow" style="margin-top:14px">' + flowDiagramHTML(instrumentFlow(instrumentId, flowPeriod), { isInstrument: true, scope: 'instrument', id: instrumentId, periodKey: flowPeriod, periods: flowPeriods('instrument', instrumentId), editable: false, currency: inst.currency }) + '</div>' +
     instrumentOverviewHTML(im) +
     glossaryHTML('instrument') +
-    (isForeign ? '<div class="info-banner instrument-fx-banner">' + icon('swap') + '<div>以 ' + inst.currency + ' 计价，按当前汇率 <b>1 ' + inst.currency + ' = ' + fmtPrice(fxToBase(inst.currency), baseCurrency()) + '</b> 折算。汇兑损益 <b class="' + pnlClass(im.fxPnl) + '">' + pnlText(im.fxPnl) + '</b> ' + (state.settings.considerFx ? '已计入' : '未计入') + '累计收益。</div></div>' : '') +
     '<div class="detail-section instrument-records"><div class="section-head"><div><h2>更新记录</h2><div class="sub">买入、卖出、分红与估值更新</div></div><button class="text-btn" data-action="open-records" data-scope="instrument" data-id="' + esc(inst.id) + '">全部 ' + records.length + '</button></div>' +
       recordsCardHTML(records, { limit: 7, moreAction: 'open-records', moreScope: 'instrument', id: inst.id }) + '</div>' +
     '<div style="height:12px"></div>' +
@@ -346,12 +345,12 @@ function instrumentOverviewHTML(im) {
       positionRow('持仓数量', fmtQty(im.qty) + '<small>' + qtyUnit(inst.cls) + '</small>', '当前持仓数量') +
       positionRow('持仓市值', money(im.marketNative), '持仓数量 × 最新价') +
       positionRow('移动加权平均成本', fmtCost(im.avgCost, c), '剩余持仓成本 ÷ 持仓数量') +
-      positionRow('移动加权平均成本金额', money(im.costNative), '累计买入成本 − 卖出结转成本') +
+      positionRow('持仓成本金额', money(im.costNative), '累计买入成本 − 卖出结转成本') +
       positionRow('摊薄成本', im.qty > 0 ? fmtCost(im.dilutedCost, c) : '—', '摊薄净投入 ÷ 持仓数量') +
       positionRow('摊薄净投入', money(im.netInvestedNative), '累计净买入 − 累计现金分红') +
       positionGroupTitle('收益拆解') +
-      positionRow('浮动盈亏', pnl(im.unrealizedNativeInst), '持仓市值 − 移动加权平均成本金额') +
-      positionRow('浮动收益率', im.floatingReturnPct == null ? '—' : '<span class="' + pnlClass(im.floatingReturnPct) + '">' + fmtPct(im.floatingReturnPct, 2) + '</span>', '浮动盈亏 ÷ 移动加权平均成本金额') +
+      positionRow('浮动盈亏', pnl(im.unrealizedNativeInst), '持仓市值 − 持仓成本金额') +
+      positionRow('浮动收益率', im.floatingReturnPct == null ? '—' : '<span class="' + pnlClass(im.floatingReturnPct) + '">' + fmtPct(im.floatingReturnPct, 2) + '</span>', '浮动盈亏 ÷ 持仓成本金额') +
       positionRow('累计已实现盈亏', pnl(im.realizedNative), '累计卖出净额 − 卖出结转成本') +
       positionRow('累计已实现收益率', im.realizedReturnPct == null ? '—' : '<span class="' + pnlClass(im.realizedReturnPct) + '">' + fmtPct(im.realizedReturnPct, 2) + '</span>', '累计已实现盈亏 ÷ 已卖出成本') +
       positionRow('累计现金分红', '<span class="' + pnlClass(im.cashDividendNative) + '">' + money(im.cashDividendNative) + '</span>', im.shareDividendQty > 0 ? '另有 ' + fmtQty(im.shareDividendQty) + ' 份份额分红，按 0 元计入' : '现金分红，已计入累计收益') +
@@ -398,7 +397,7 @@ function instrumentChartCard(im) {
     : (ui.instrumentChartMode === 'acc' && hasAcc) ? 'acc' : 'price';
   const labels = { 30: '近1月', 90: '近3月', 365: '近1年', 0: '全部' };
   const list = priceSeriesRange(inst.id, period || 0);
-  let chartHTML = '', metricsHTML = '', rangeText = '', lastDate = '';
+  let chartHTML = '', metricsHTML = '', rangeText = '';
   if (mode === 'acc') {
     const startAcc = accList[0][1] || 1;
     const endAcc = accList[accList.length - 1][1];
@@ -415,7 +414,6 @@ function instrumentChartCard(im) {
       height: 174, baseline: false, aria: '标的累计净值曲线', markers: accMarkers
     });
     rangeText = dateRangeLabel(accList[0][0], accList[accList.length - 1][0]);
-    lastDate = accList[accList.length - 1][0];
     metricsHTML = '<div class="metrics">' +
       '<div class="metric"><div class="lab">区间累计涨幅</div><div class="val ' + pnlClass(ret) + '">' + fmtPct(ret, 2) + '</div><div class="sub">含分红</div></div>' +
       '<div class="metric"><div class="lab">最大回撤率</div><div class="val loss">' + fmtPct(maxDd, 2) + '</div><div class="sub">累计净值</div></div>' +
@@ -434,12 +432,11 @@ function instrumentChartCard(im) {
         color, height: 174, baseline: true, aria: '标的累计收益曲线'
       });
       rangeText = dateRangeLabel(series[0].date, series[series.length - 1].date);
-      lastDate = series[series.length - 1].date;
       metricsHTML = '<div class="metrics">' +
-        '<div class="metric"><div class="lab">累计收益</div><div class="val ' + pnlClass(finalProfit) + '">' + fmtMoney(finalProfit, { currency: inst.currency }) + '</div><div class="sub">' + inst.currency + '</div></div>' +
-        '<div class="metric"><div class="lab">最大回撤金额</div><div class="val loss">' + fmtMoney(maxDd, { currency: inst.currency }) + '</div><div class="sub">累计收益曲线</div></div>' +
-        '<div class="metric"><div class="lab">浮动盈亏</div><div class="val ' + pnlClass(im.unrealizedNativeInst) + '">' + fmtMoney(im.unrealizedNativeInst, { currency: inst.currency }) + '</div><div class="sub">未实现</div></div>' +
-        '<div class="metric"><div class="lab">累计已实现盈亏</div><div class="val ' + pnlClass(im.realizedNative) + '">' + fmtMoney(im.realizedNative, { currency: inst.currency }) + '</div><div class="sub">已落袋</div></div>' +
+        '<div class="metric"><div class="lab">累计收益</div><div class="val ' + pnlClass(finalProfit) + '">' + fmtMoney(finalProfit, { currency: inst.currency }) + '</div></div>' +
+        '<div class="metric"><div class="lab">最大回撤金额</div><div class="val loss">' + fmtMoney(maxDd, { currency: inst.currency }) + '</div></div>' +
+        '<div class="metric"><div class="lab">浮动盈亏</div><div class="val ' + pnlClass(im.unrealizedNativeInst) + '">' + fmtMoney(im.unrealizedNativeInst, { currency: inst.currency }) + '</div></div>' +
+        '<div class="metric"><div class="lab">累计已实现盈亏</div><div class="val ' + pnlClass(im.realizedNative) + '">' + fmtMoney(im.realizedNative, { currency: inst.currency }) + '</div></div>' +
       '</div>';
     } else {
       chartHTML = chartEmptyHTML('还没有足够的累计收益数据', 174);
@@ -460,30 +457,24 @@ function instrumentChartCard(im) {
       height: 174, baseline: false, aria: '标的价格曲线', markers: tradeMarkers
     });
     rangeText = dateRangeLabel(list[0][0], list[list.length - 1][0]);
-    lastDate = list[list.length - 1][0];
     metricsHTML = '<div class="metrics">' +
-      '<div class="metric"><div class="lab">区间' + unitWord + '涨跌幅</div><div class="val ' + pnlClass(ret) + '">' + fmtPct(ret, 2) + '</div><div class="sub">' + unitWord + '</div></div>' +
-      '<div class="metric"><div class="lab">最大回撤率</div><div class="val loss">' + fmtPct(maxDd, 2) + '</div><div class="sub">区间' + unitWord + '</div></div>' +
-      '<div class="metric"><div class="lab">年化' + unitWord + '涨跌幅</div><div class="val ' + pnlClass(annualized) + '">' + fmtPct(annualized, 2) + '</div><div class="sub">参考</div></div>' +
-      '<div class="metric"><div class="lab">最新' + (isFund ? '净值' : '价') + '</div><div class="val">' + fmtPrice(endPrice, inst.currency) + '</div><div class="sub">' + inst.currency + '</div></div>' +
+      '<div class="metric"><div class="lab">区间' + unitWord + '涨跌幅</div><div class="val ' + pnlClass(ret) + '">' + fmtPct(ret, 2) + '</div></div>' +
+      '<div class="metric"><div class="lab">区间最大回撤率</div><div class="val loss">' + fmtPct(maxDd, 2) + '</div></div>' +
+      '<div class="metric"><div class="lab">年化' + unitWord + '涨跌幅</div><div class="val ' + pnlClass(annualized) + '">' + fmtPct(annualized, 2) + '</div></div>' +
+      '<div class="metric"><div class="lab">最新' + (isFund ? '净值' : '价') + '</div><div class="val">' + fmtPrice(endPrice, inst.currency) + '</div></div>' +
     '</div>';
   } else {
     chartHTML = chartEmptyHTML(inst.market ? '正在获取历史行情…' : '还没有足够的价格历史', 174);
   }
-  const ccyLabel = mode === 'profit' ? inst.currency + ' 累计收益'
-    : mode === 'acc' ? inst.currency + ' 累计净值（含分红）'
-    : inst.currency + (isFund ? ' 单位净值' : ' 原币计价');
-  const sourceLabel = inst.market ? '行情自动同步' : '按记录生成';
   const chartTitle = mode === 'profit' ? '累计收益' : mode === 'acc' ? '累计净值' : (isFund ? '单位净值走势' : '价格走势');
   const modeBtns = [['price', isFund ? '单位净值' : '价格']]
     .concat(hasAcc ? [['acc', '累计净值']] : [])
     .concat([['profit', '累计收益']])
     .map(([v, t]) => '<button class="seg ' + (mode === v ? 'active' : '') + '" data-action="set-instrument-chart-mode" data-value="' + v + '">' + t + '</button>').join('');
   return '<div class="detail-chart-card instrument-chart">' +
-    '<div class="chart-head"><div><h2>' + chartTitle + '</h2><div class="sub">' + (rangeText || '暂无数据') + ' · ' + ccyLabel + ' · ' + sourceLabel + (mode !== 'profit' && recordsForInstrument(inst.id).some(r => r.type === 'buy' || r.type === 'sell') ? ' · B 买入 / S 卖出' : '') + '</div></div>' +
-      '<div class="segmented small chart-toggle">' + modeBtns + '</div></div>' +
+    '<div class="chart-head"><div><h2>' + chartTitle + '</h2><div class="sub">' + (rangeText || '暂无数据') + '</div></div></div>' +
     chartHTML + metricsHTML +
     '<div class="period-row"><div class="segmented small">' + [30, 90, 365, 0].map(d => '<button class="seg ' + (period === d ? 'active' : '') + '" data-action="set-instrument-period" data-value="' + d + '">' + labels[d] + '</button>').join('') + '</div>' +
-      '<span class="tiny">' + (lastDate ? shortDate(lastDate) : '') + '</span></div>' +
+      '<div class="segmented small chart-toggle">' + modeBtns + '</div></div>' +
   '</div>';
 }

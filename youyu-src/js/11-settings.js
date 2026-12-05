@@ -241,7 +241,7 @@ function switchDataMode(toDemo) {
   saveState(true);
   if (toDemo) {
     const saved = readStoredState(DEMO_STORE_KEY);
-    state = saved || buildSeed();
+    state = (saved && saved.meta && saved.meta.seedVersion === DEMO_SEED_VERSION) ? saved : buildSeed();
     demoMode = true;
   } else {
     const saved = readStoredState(STORE_KEY);
