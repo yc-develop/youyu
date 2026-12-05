@@ -26,16 +26,15 @@ function renderStatsPage() {
   '<div class="stat-hero"><div><div class="eyebrow">组合总资产</div><div class="big">' + (state.settings.hideBig ? symbolFor(baseCurrency()) + '••••••' : fmtMoney(p.totalMarket)) + '</div><div class="cap">含浮动盈亏 · ' + p.accounts.length + ' 个账户 · ' + p.positions + ' 个持仓</div></div>' +
     '<div class="right">累计收益<b class="' + pnlClass(p.profit) + '">' + pnlText(p.profit) + '</b><span class="' + pnlClass(p.returnPct) + '">' + (p.returnPct == null ? '—' : fmtPct(p.returnPct, 2)) + '</span><span style="display:block;font-size:8px;color:var(--faint)">累计收益率（按净投入）</span></div></div>' +
   '<section class="card pad" style="margin-top:12px">' +
-    '<div class="card-head" style="padding:0"><div><h2>资产构成</h2><div class="sub">' + esc(scheme ? scheme.name : '') + ' · 按当前市值</div></div><span class="tiny">' + esc(baseCurrency()) + '</span></div>' +
+    '<div class="card-head" style="padding:0"><div><h2>资产构成</h2></div><span class="tiny">' + esc(baseCurrency()) + '</span></div>' +
     '<div class="donut-layout stats-donut-layout" style="margin-top:16px">' + donutBoxHTML(items, { size: 150, stroke: 16, centerValue: fmtMoney(gb.total, { compact: true }), centerLabel: '组合总资产' }) +
-      '<div class="donut-legend">' + donutLegendHTML(items, { compact: !!scheme.builtin }) + '</div></div>' +
+      '<div class="donut-legend">' + donutLegendHTML(items) + '</div></div>' +
     (gb.ungrouped && gb.ungrouped.value > 0 ? '<div class="info-banner warn" style="margin-top:14px">' + icon('alert') + '<div>有 ' + fmtMoney(gb.ungrouped.value, { compact: true }) + ' 资产尚未归入分组。前往分组管理把账户或标的加入分组。</div></div>' : '') +
   '</section>' +
   '<section class="card" style="margin-top:14px;padding:18px 18px 13px">' +
     '<div class="card-head" style="padding:0"><div><h2>资金流向</h2><div class="sub">组合总资产 → 分组 → ' + (sankeyMode === 'instrument' ? '底层标的' : '账户') + '</div></div>' +
       '<div class="segmented small chart-toggle" style="width:112px"><button class="seg ' + (sankeyMode === 'account' ? 'active' : '') + '" data-action="set-sankey-mode" data-value="account">账户</button><button class="seg ' + (sankeyMode === 'instrument' ? 'active' : '') + '" data-action="set-sankey-mode" data-value="instrument">标的</button></div></div>' +
     sankeyHTML(sid, sankeyMode) +
-    '<div class="sankey-hint">' + icon('swap') + '色带代表分组资金 · 按当前市值</div>' +
   '</section>' +
   '<section class="detail-section" style="margin:18px 0 0"><div class="section-head"><div><h2>分组明细</h2><div class="sub">实际占比与金额</div></div><span class="tiny">点击查看构成</span></div>' +
     '<div class="card pad" style="padding-top:4px;padding-bottom:6px">' + statsGroupRows(gb) + '</div></section>' +
@@ -55,12 +54,13 @@ function visualGroupItems(items, max) {
 function statsGroupRows(gb) {
   const rows = gb.items;
   return rows.map(it =>
-    '<button class="stats-row" data-action="open-group-detail" data-id="' + esc(it.id) + '">' +
-      '<span class="dot" style="background:' + it.color + '"></span>' +
-      '<span class="main"><span class="t">' + esc(it.name) + '</span>' +
-        '<span class="s">' + fmtMoney(it.value, { compact: true }) + '</span></span>' +
-      '<span class="val"><b>' + (gb.total > 0 ? (it.pct * 100).toFixed(1) + '%' : '—') + '</b></span>' +
-      '<span class="chev">' + icon('chevronRight') + '</span></button>'
+    '<button class="bar-row stats-bar-row" data-action="open-group-detail" data-id="' + esc(it.id) + '">' +
+      '<div class="bar-top"><span class="dot" style="background:' + it.color + '"></span>' +
+        '<span class="name">' + esc(it.name) + '</span>' +
+        '<span class="pct">' + (gb.total > 0 ? (it.pct * 100).toFixed(1) + '%' : '—') + '</span></div>' +
+      '<div class="bar-track"><div class="bar-fill" style="width:' + (gb.total > 0 ? (it.pct * 100).toFixed(1) : 0) + '%;background:' + it.color + '"></div></div>' +
+      '<div class="amt">' + fmtMoney(it.value) + '</div>' +
+    '</button>'
   ).join('') || '<div class="tiny" style="padding:20px;text-align:center">暂无分组数据</div>';
 }
 
@@ -105,7 +105,7 @@ function portfolioTrendCard(p, opts) {
     chart: chart,
     metrics: [
       { lab: '区间收益金额', cls: pnlClass(pnl), value: pnlText(pnl, { compact: true }) },
-      { lab: '最大回撤率', cls: 'loss', value: fmtPct(tw.maxDrawdown, 2) },
+      { lab: '区间最大回撤率', cls: 'loss', value: fmtPct(tw.maxDrawdown, 2) },
       { lab: '区间年化收益率', cls: pnlClass(tw.annualized), value: fmtPct(tw.annualized, 2) },
       { lab: '正收益天数', cls: '', value: (tw.positiveRate * 100).toFixed(0) + '%' }
     ],
@@ -132,7 +132,7 @@ function openGroupDetailSheet(groupId, schemeId) {
     return '<div class="bar-row"><div class="bar-top"><span class="dot" style="background:' + (c.instrument ? c.instrument.color : (c.account.color || '#8e9aaf')) + '"></span>' +
       '<span class="name">' + esc(c.name) + '</span><span class="pct">' + (pct * 100).toFixed(1) + '%</span></div>' +
       '<div class="bar-track"><div class="bar-fill" style="width:' + (pct * 100).toFixed(1) + '%;background:' + (c.instrument ? c.instrument.color : (c.account.color || '#8e9aaf')) + '"></div></div>' +
-      '<div class="amt">' + fmtMoney(c.value) + (c.account ? ' · ' + esc(c.account.name) : '') + '</div></div>';
+      '<div class="amt">' + fmtMoney(c.value) + '</div></div>';
   }).join('') : '<div class="tiny" style="padding:16px 0">这个分组还没有资产</div>';
   const body = '<div class="stat-hero" style="margin-bottom:0"><div><div class="eyebrow">' + esc(scheme.name) + ' · 分组构成</div><div class="big" style="font-size:25px">' + fmtMoney(total) + '</div><div class="cap">占组合 ' + (gb.total > 0 ? (total / gb.total * 100).toFixed(1) : '0') + '%' + ((!builtin && rebalOn) ? ' · 目标 ' + rebalanceTargetFor(scheme, g).toFixed(0) + '%' : (builtin ? '' : ' · 未设目标')) + '</div></div>' +
     '<div class="right">近一年<b class="' + (ret ? pnlClass(ret.returnPct) : '') + '">' + (ret ? fmtPct(ret.returnPct, 2) : '—') + '</b><span>区间收益率</span></div></div>' +

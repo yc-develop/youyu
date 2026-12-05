@@ -53,6 +53,9 @@ function renderRebalancePage() {
   const tolerance = Number(state.settings.tolerance) || 0;
   const donutCurrent = donutBoxHTML(currentItems, { size: 126, stroke: 14, centerValue: fmtMoney(gb.total, { compact: true }), centerLabel: '当前' });
   const donutTarget = donutBoxHTML(targetItems, { size: 126, stroke: 14, centerValue: fmtPct(schemeTargetTotal(scheme) / 100, 0, false), centerLabel: '目标' });
+  const currentLegend = donutLegendHTML(currentItems);
+  const targetLegend = donutLegendHTML(items.filter(x => (x.normalizedTarget || 0) > 0.01)
+    .map(x => ({ name: x.name, value: gb.total * (x.normalizedTarget || 0) / 100, color: x.color })));
   return pageTop({
     eyebrow: 'REBALANCE',
     title: '再平衡',
@@ -64,8 +67,8 @@ function renderRebalancePage() {
   '<section class="card" style="padding:16px 14px 14px;margin-top:2px">' +
     '<div class="card-head" style="padding:0"><div><h2>当前 vs 目标</h2></div><span class="tiny">±' + tolerance.toFixed(1) + '% 容忍</span></div>' +
     '<div class="donut-pair" style="margin-top:16px">' +
-      '<div class="donut-mini-wrap">' + donutCurrent + '<div class="cap"><b>当前配置</b>' + fmtMoney(gb.total, { compact: true }) + '</div></div>' +
-      '<div class="donut-mini-wrap">' + donutTarget + '<div class="cap"><b>目标配置</b>' + (schemeTargetTotal(scheme) || 0).toFixed(0) + '%</div></div>' +
+      '<div class="donut-mini-wrap">' + donutCurrent + '<div class="cap"><b>当前配置</b></div><div class="donut-legend mini">' + currentLegend + '</div></div>' +
+      '<div class="donut-mini-wrap">' + donutTarget + '<div class="cap"><b>目标配置</b></div><div class="donut-legend mini">' + targetLegend + '</div></div>' +
     '</div>' +
     '<div class="reb-summary"><div class="l">' + icon(offenders.length ? 'alert' : 'check') + (offenders.length ? offenders.length + ' 个分组偏离目标范围' : '当前配置在目标范围内') + '</div><div class="r">' + (offenders.length ? '有可优化空间' : '保持即可') + '</div></div>' +
     (Math.abs(schemeTargetTotal(scheme) - 100) > 0.01 ? '<div class="info-banner warn" style="margin-top:10px">' + icon('alert') + '<div>目标比例合计为 <b>' + schemeTargetTotal(scheme).toFixed(1) + '%</b>，当前页按归一化比例计算。</div></div>' : '') +
@@ -97,7 +100,7 @@ function rebalanceRows(items, tolerance, schemeId) {
       '<div class="reb-track"><span class="reb-zone" style="left:' + left.toFixed(1) + '%;width:' + width.toFixed(1) + '%"></span>' +
         '<span class="reb-fill" style="width:' + current.toFixed(1) + '%;background:' + it.color + '"></span>' +
         '<span class="reb-target" style="left:calc(' + target.toFixed(1) + '% - 1px)"></span></div>' +
-      '<div class="reb-meta"><span>目标 <b>' + target.toFixed(1) + '%</b> · 当前 <b>' + current.toFixed(1) + '%</b> · ' + (it.status === 'high' ? '超出' : it.status === 'low' ? '低于' : '接近') + ' <b class="diff ' + statusCls + '">' + (diff >= 0 ? '+' : '') + diff.toFixed(1) + '%</b></span>' +
+      '<div class="reb-meta"><span>当前 <b>' + current.toFixed(1) + '%</b> · 目标 <b>' + target.toFixed(1) + '%</b> · ' + (it.status === 'high' ? '超出' : it.status === 'low' ? '低于' : '接近') + ' <b class="diff ' + statusCls + '">' + (diff >= 0 ? '+' : '') + diff.toFixed(1) + '%</b></span>' +
         '<span>' + (it.status === 'ok' ? '在目标区间内' : Math.abs(it.delta) < 0.005 ? '无需操作' : (it.delta > 0 ? '需买入 ' : '需卖出 ') + fmtMoney(Math.abs(it.delta), { compact: true })) + '</span></div>' +
     '</button>';
   }).join('');

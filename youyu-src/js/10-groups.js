@@ -206,11 +206,11 @@ function checkRowHTML(name, value, label, sub, checked, isBoolean) {
 
 /* ---------- scheme editor ---------- */
 function openNewSchemeSheet() {
-  const body = '<form id="scheme-form"><div class="form-grid">' + fieldHTML({ id: 'scheme-name', label: '分组方式名称', placeholder: '例如：投资期限', full: true }) +
+  const body = '<form id="scheme-form"><div class="form-grid">' + fieldHTML({ id: 'scheme-name', label: '分组名称', placeholder: '例如：投资期限', full: true }) +
     fieldHTML({ id: 'scheme-desc', label: '说明（可选）', placeholder: '这个分组方式用来回答什么问题？', full: true }) + '</div>' +
     '<div class="info-banner" style="margin-top:14px">' + icon('sparkles') + '<div>新建后会默认创建一个「新分组」，你可以继续添加并设置目标占比。</div></div></form>';
   const wrap = openSheet({
-    title: '新建分组方式', body,
+    title: '新建自定义分组', body,
     footer: '<button class="btn ghost" data-sheet-close>取消</button><button class="btn primary" data-scheme-save>创建</button>'
   });
   wrap.querySelector('[data-scheme-save]').addEventListener('click', () => {

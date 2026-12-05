@@ -159,6 +159,7 @@ function handleAction(action, el) {
     case 'open-rebalance-plan': openRebalancePlanSheet(d.scheme); return;
 
     case 'open-base-currency': openBaseCurrencySheet(); return;
+    case 'open-glossary': openGlossarySheet(); return;
     case 'open-rates': openRatesSheet(); return;
     case 'open-tolerance': openToleranceSheet(); return;
     case 'export-data': downloadBackup(); return;

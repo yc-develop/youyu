@@ -82,60 +82,87 @@ function pctOrDash(v, digits) {
 function positionGroupTitle(text) {
   return '<div class="position-group-title">' + esc(text) + '</div>';
 }
+const GLOSSARY_TERMS = [
+  { name: '组合总资产', scopes: ['portfolio'], def: '全部账户的可用现金与持仓市值合计，按记账本币折算。' },
+  { name: '可用现金', scopes: ['portfolio', 'account'], def: '账户内可动用现金；账户层为该账户，组合层为全部账户合计，折算为记账本币。' },
+  { name: '持仓市值', scopes: ['portfolio', 'account', 'instrument'], def: '持仓按最新价（基金为最新净值）计算的市值；标的层为单只持仓，账户层为账户内合计，组合层为全部账户合计。' },
+  { name: '浮动盈亏', scopes: ['portfolio', 'account', 'instrument'], def: '未实现盈亏：持仓市值 − 持仓成本金额；按所在层级（组合 / 账户 / 标的）汇总。' },
+  { name: '净投入本金', scopes: ['portfolio', 'account'], def: '累计转入 − 累计转出；账户层为该账户，组合层为全部账户合计。' },
+  { name: '累计收益', scopes: ['portfolio', 'account', 'instrument'], def: '累计已实现盈亏 + 浮动盈亏（标的层另含现金分红、扣标的费用）；按所在层级（组合 / 账户 / 标的）汇总。' },
+  { name: '累计收益率（按净投入）', scopes: ['portfolio', 'account'], def: '累计收益 ÷ 净投入本金；按所在层级（组合 / 账户）汇总。' },
+  { name: '目标占比', scopes: ['portfolio'], def: '某个分组在目标方案里的占比，各组目标合计 100%。' },
+  { name: '容忍带', scopes: ['portfolio'], def: '实际占比偏离目标超过该阈值时提示再平衡，默认 ±3.0pp。' },
+  { name: '偏离', scopes: ['portfolio'], def: '实际占比与目标占比的差，单位为百分点（pp）。' },
+  { name: '调整后', scopes: ['portfolio'], def: '按目标方案算出的分组或标的金额（CNY）。' },
+  { name: '预期年化', scopes: ['portfolio'], def: '手填的预期年化收益率，挂在标的或账户现金上；未填按 0 计入，只用于再平衡的预期收益估算。' },
+  { name: '预期年收益', scopes: ['portfolio'], def: '调整后金额 × 预期年化，逐项累加。' },
+  { name: '操作清单', scopes: ['portfolio'], def: '按「调整后 − 当前」算出的一笔笔买入、卖出或新建明细。' },
+  { name: '加仓 / 减仓 / 新建', scopes: ['portfolio'], def: '操作方向：调整后金额高于当前为加仓，低于为减仓，当前无持仓为新建。' },
+  { name: '区间收益金额', scopes: ['trend', 'account'], def: '所选区间内的收益金额；组合层为全组合，账户层为该账户。' },
+  { name: '区间最大回撤率', scopes: ['trend', 'account', 'instrument'], def: '所选区间曲线从峰值到谷值的最大回落比例；组合层按组合资产曲线，账户层按账户资产曲线，标的层按价格或净值曲线。' },
+  { name: '区间年化收益率', scopes: ['trend', 'account'], def: '按区间收益率（时间加权）折算的年化收益率；按所在层级汇总。' },
+  { name: '正收益天数', scopes: ['trend'], def: '所选区间内收益为正的天数占比。' },
+  { name: '账户总资产', scopes: ['account'], def: '可用现金 + 持仓市值。' },
+  { name: '持仓成本金额', scopes: ['account', 'instrument'], def: '剩余持仓尚未结转的成本合计；标的层为单只持仓成本，账户层为各标的合计。' },
+  { name: '持仓摊薄净投入', scopes: ['account'], def: '当前持仓各标的摊薄净投入的合计。' },
+  { name: '现金占比', scopes: ['account'], def: '可用现金 ÷ 账户总资产。' },
+  { name: '持仓占比', scopes: ['account'], def: '持仓市值 ÷ 账户总资产。' },
+  { name: '交易已实现盈亏', scopes: ['account'], def: '买卖差价，已扣交易费用。' },
+  { name: '累计分红及利息', scopes: ['account'], def: '现金分红、利息与现金收益合计。' },
+  { name: '累计其他费用', scopes: ['account'], def: '标的费用 + 单独记录的手续费、管理费等。' },
+  { name: '累计已实现盈亏', scopes: ['account', 'instrument'], def: '已落袋的盈亏；标的层为买卖差价扣费用，账户层为各标的合计再加分红利息、减其他费用。' },
+  { name: '累计交易费用', scopes: ['account', 'instrument'], def: '买入 + 卖出产生的交易费用；标的层为单只，账户层为全部标的合计。' },
+  { name: '浮动收益率', scopes: ['account', 'instrument'], def: '浮动盈亏 ÷ 持仓成本金额。' },
+  { name: '当日盈亏', scopes: ['account', 'instrument'], def: '最新价（基金为最新净值）相对上一交易日价格带来的市值变化。' },
+  { name: '区间收益率', scopes: ['account'], def: '所选区间的时间加权收益率。' },
+  { name: '持仓标的数', scopes: ['account'], def: '当前有持仓的标的数量。' },
+  { name: '记账天数', scopes: ['account'], def: '最早一条记录至今的自然日天数。' },
+  { name: '累计转入', scopes: ['account'], def: '从账户外转入该账户的资金累计（全时段）。' },
+  { name: '本期转入', scopes: ['account'], def: '所选区间内转入该账户的资金。' },
+  { name: '累计转出', scopes: ['account'], def: '从该账户转出的资金累计（全时段）。' },
+  { name: '本期转出', scopes: ['account'], def: '所选区间内从该账户转出的资金。' },
+  { name: '期初资产', scopes: ['account'], def: '所选区间开始时该账户的总资产。' },
+  { name: '期末资产', scopes: ['account'], def: '所选区间结束时该账户的总资产。' },
+  { name: '持仓数量', scopes: ['instrument'], def: '当前仍持有的份额或股数；份额分红会增加持仓数量。' },
+  { name: '最新价', scopes: ['instrument'], def: '股票、ETF、黄金等按原币计价的最近价格。' },
+  { name: '单位净值', scopes: ['instrument'], def: '基金每份的实际净值；持仓市值 = 持仓数量 × 单位净值。' },
+  { name: '最新净值', scopes: ['instrument'], def: '基金最新披露的单位净值，按净值日期取值。' },
+  { name: '累计净值', scopes: ['instrument'], def: '单位净值加上历史累计分红；只用于看长期走势，不参与市值计算。' },
+  { name: '最新累计净值', scopes: ['instrument'], def: '基金最新披露的累计净值（含历史分红）；只用于曲线，不参与市值计算。' },
+  { name: '移动加权平均成本', scopes: ['instrument'], def: '买入成本（含费用）计入持仓成本；卖出时按卖出前的移动加权平均成本结转。剩余持仓成本 ÷ 持仓数量。' },
+  { name: '摊薄成本', scopes: ['instrument'], def: '摊薄净投入 ÷ 持仓数量。把已卖出收回的现金和现金分红从总投入中扣除，反映剩余持仓的净投入成本。' },
+  { name: '摊薄净投入', scopes: ['instrument'], def: '累计净买入 − 累计现金分红；累计净买入 = 累计买入金额（含费用）− 累计卖出净额。' },
+  { name: '累计已实现收益率', scopes: ['instrument'], def: '累计已实现盈亏 ÷ 已卖出成本；已卖出成本 = 累计买入金额 − 剩余持仓成本。' },
+  { name: '累计现金分红', scopes: ['instrument'], def: '现金分红累计；份额分红按 0 元计入，并增加持仓数量。' },
+  { name: '累计标的费用', scopes: ['instrument'], def: '直接记在该标的上的费用；从标的累计收益中扣除，不影响持仓数量。' },
+  { name: '累计收益率（按累计买入）', scopes: ['instrument'], def: '累计收益 ÷ 累计买入金额（含费用）。' },
+  { name: '年化收益率（持有期）', scopes: ['instrument'], def: '按持有天数把累计收益率（按累计买入）折算为年化，仅供参考；持有期不足一年时波动会被放大。' },
+  { name: '最大回撤金额', scopes: ['instrument'], def: '累计收益曲线从历史峰值到后续谷值的最大回落金额。' },
+  { name: '区间涨跌幅', scopes: ['instrument'], def: '所选区间的价格变化比例；基金按单位净值计算。' },
+  { name: '区间累计涨幅', scopes: ['instrument'], def: '所选区间的累计净值变化比例（含历史分红）。' },
+  { name: '区间年化涨跌幅', scopes: ['instrument'], def: '按区间涨跌幅折算的年化涨跌幅，仅供参考。' },
+  { name: '区间年化涨幅', scopes: ['instrument'], def: '按区间累计涨幅折算的年化涨跌幅，仅供参考。' },
+  { name: '累计买入金额', scopes: ['instrument'], def: '所有买入成交金额加买入费用。' },
+  { name: '累计卖出净额', scopes: ['instrument'], def: '所有卖出成交金额减卖出费用。' },
+  { name: '累计净买入', scopes: ['instrument'], def: '累计买入金额 − 累计卖出净额；不扣现金分红。' },
+  { name: '买入 / 卖出笔数', scopes: ['instrument'], def: '买入与卖出的成交记录数量。' },
+  { name: '该标的持仓占比', scopes: ['instrument'], def: '该标的持仓市值 ÷ 账户总资产。' },
+  { name: '持有天数', scopes: ['instrument'], def: '首次买入日至今的自然日天数。' },
+  { name: '行情来源', scopes: ['instrument'], def: '该标的绑定的行情接口与代码。' },
+  { name: '期初市值', scopes: ['instrument'], def: '期初持仓数量 × 期初价格。' },
+  { name: '期末持仓市值', scopes: ['instrument'], def: '期末持仓数量 × 期末价格；不含已收分红与标的费用。' },
+  { name: '交易盈亏', scopes: ['instrument'], def: '浮动盈亏 + 累计已实现盈亏；不含现金分红与标的费用。' },
+  { name: '本期买入金额', scopes: ['instrument'], def: '所选区间内的买入成交金额加买入费用。' },
+  { name: '本期卖出净额', scopes: ['instrument'], def: '所选区间内的卖出成交金额减卖出费用。' },
+  { name: '本期净买入', scopes: ['instrument'], def: '本期买入金额 − 本期卖出净额。' },
+  { name: '本期交易盈亏', scopes: ['instrument'], def: '所选区间内的交易盈亏。' }
+];
+function glossaryItems(scope) {
+  return GLOSSARY_TERMS.filter(function (t) { return !scope || t.scopes.indexOf(scope) >= 0; })
+    .map(function (t) { return [t.name, t.def]; });
+}
 function glossaryHTML(scope) {
-  const instrumentItems = [
-    ['持仓数量', '当前仍持有的份额或股数；份额分红会增加持仓数量。'],
-    ['持仓市值', '持仓数量 × 最新价，按标的原币计价。'],
-    ['期初市值', '期初持仓数量 × 期初价格。'],
-    ['期末持仓市值', '期末持仓数量 × 期末价格；不含已收分红与标的费用。'],
-    ['交易盈亏', '浮动盈亏 + 累计已实现盈亏；不含现金分红与标的费用。'],
-    ['移动加权平均成本', '买入成本（含费用）计入持仓成本；卖出时按卖出前的移动加权平均成本结转。剩余持仓成本 ÷ 持仓数量。'],
-    ['持仓成本金额', '剩余持仓尚未结转的成本合计，等于累计买入成本减累计卖出结转成本。'],
-    ['摊薄成本', '摊薄净投入 ÷ 持仓数量。把已卖出收回的现金和现金分红从总投入中扣除，反映剩余持仓的净投入成本。'],
-    ['摊薄净投入', '累计净买入 − 累计现金分红；累计净买入 = 累计买入金额（含费用）− 累计卖出净额。'],
-    ['浮动盈亏', '又称持仓收益、持仓盈亏、未实现盈亏；持仓市值 − 持仓成本金额，未卖出部分的价格变动损益。'],
-    ['浮动收益率', '浮动盈亏 ÷ 持仓成本金额。'],
-    ['累计已实现盈亏', '累计卖出净额 − 卖出结转成本；已落袋的买卖差价，已扣费用。'],
-    ['累计已实现收益率', '累计已实现盈亏 ÷ 已卖出成本；已卖出成本 = 累计买入金额 − 剩余持仓成本。'],
-    ['累计现金分红', '现金分红累计；份额分红按 0 元计入，并增加持仓数量。'],
-    ['累计标的费用', '直接记在该标的上的费用；从标的累计收益中扣除，不影响持仓数量。'],
-    ['累计收益', '浮动盈亏 + 累计已实现盈亏 + 累计现金分红 − 累计标的费用；与资金流中的累计收益同一口径。'],
-    ['累计收益率（按累计买入）', '累计收益 ÷ 累计买入金额（含费用）。'],
-    ['年化收益率（持有期）', '按持有天数把累计收益率折算为年化，仅供参考；持有期不足一年时波动会被放大。'],
-    ['最大回撤金额', '累计收益曲线从历史峰值到后续谷值的最大回落金额。'],
-    ['最大回撤率', '所选区间价格从峰值到谷值的最大回落比例。'],
-    ['区间价格涨跌幅', '所选区间的价格变化比例。'],
-    ['年化价格涨跌幅', '按所选区间价格涨跌幅折算的年化涨跌幅，仅供参考。'],
-    ['累计买入金额', '所有买入成交金额加买入费用。'],
-    ['累计卖出净额', '所有卖出成交金额减卖出费用。'],
-    ['累计净买入', '累计买入金额 − 累计卖出净额；不扣现金分红。'],
-    ['累计交易费用', '买入费用 + 卖出费用。'],
-    ['账户内仓位占比', '该标的持仓市值 ÷ 账户总资产。'],
-    ['持有天数', '首次买入日至今的自然日天数。']
-  ];
-  const accountItems = [
-    ['账户总资产', '可用现金 + 持仓市值。'],
-    ['可用现金', '账户内可动用现金，按账户原币计价。'],
-    ['持仓市值', '账户内全部标的按最新价计算的市值合计。'],
-    ['持仓成本金额', '各标的剩余持仓的移动加权平均成本合计。'],
-    ['现金占比', '可用现金 ÷ 账户总资产。'],
-    ['持仓占比', '持仓市值 ÷ 账户总资产。'],
-    ['净投入本金', '累计转入 − 累计转出；账本调整会计入。'],
-    ['累计已实现盈亏', '各标的累计已实现盈亏 + 分红利息 − 其他费用；已扣交易费用。'],
-    ['浮动盈亏', '又称持仓收益；账户总资产 − 净投入本金 − 累计已实现盈亏。'],
-    ['浮动收益率', '浮动盈亏 ÷ 持仓成本金额。'],
-    ['累计分红及利息', '现金分红、利息与现金收益合计。'],
-    ['累计交易费用', '买入、卖出产生的费用合计。'],
-    ['累计其他费用', '单独记录的手续费、管理费等。'],
-    ['累计收益', '累计已实现盈亏 + 浮动盈亏。'],
-    ['累计收益率（按净投入）', '累计收益 ÷ 净投入本金。'],
-    ['区间收益金额', '所选区间的收益金额。'],
-    ['区间收益率', '所选区间的时间加权收益率。'],
-    ['最大回撤率', '所选区间资产曲线从峰值到谷值的最大回落比例。'],
-    ['区间年化收益率', '按所选区间的时间加权收益率折算的年化收益率。'],
-    ['记账天数', '最早一条记录至今的自然日天数。']
-  ];
-  const items = scope === 'account' ? accountItems : instrumentItems;
+  const items = glossaryItems(scope);
   return '<details class="glossary"><summary>' + icon('info') + '<span>统计口径说明</span><span class="glossary-hint"><span class="when-closed">点击展开</span><span class="when-open">点击收起</span></span></summary>' +
     '<div class="glossary-list">' + items.map(([name, desc]) =>
       '<div class="glossary-item"><div class="glossary-name">' + esc(name) + '</div><div class="glossary-desc">' + esc(desc) + '</div></div>'
@@ -221,7 +248,7 @@ function accountOverviewHTML(am) {
       positionRow('累计收益', pnl(am.profitNative), '累计已实现盈亏 + 浮动盈亏') +
       positionRow('累计收益率（按净投入）', '<span class="' + pnlClass(am.profitNative) + '">' + pctOrDash(am.returnPctNative) + '</span>', '累计收益 ÷ 净投入本金') +
       positionGroupTitle('记录') +
-      positionRow('持仓数量', am.positions + ' 个', '当前有持仓的标的数') +
+      positionRow('持仓标的数', am.positions + ' 个', '当前有持仓的标的数') +
       positionRow('记账天数', am.recordDays + ' 天', '最早一条记录至今') +
     '</div></div>';
 }
@@ -266,7 +293,7 @@ function accountChartCard(am) {
     metricItems = [
       { lab: '区间收益金额', cls: pnlClass(psPnl), value: pnlText(psPnl, { compact: true, currency: a.currency }) },
       { lab: '区间收益率', cls: pnlClass(tw.totalReturn), value: fmtPct(tw.totalReturn, 2) },
-      { lab: '最大回撤率', cls: 'loss', value: fmtPct(tw.maxDrawdown, 2) },
+      { lab: '区间最大回撤率', cls: 'loss', value: fmtPct(tw.maxDrawdown, 2) },
       { lab: '区间年化收益率', cls: pnlClass(tw.annualized), value: fmtPct(tw.annualized, 2) }
     ];
   } else {
@@ -294,6 +321,7 @@ function renderInstrumentPage(instrumentId) {
   if (!im) return backHead('标的') + '<div class="detail-body">' + emptyBlock('标的不存在', '它可能已经被删除。', '<a class="btn primary sm" href="#/assets">返回资产</a>', 'alert') + '</div>';
   const inst = im.inst;
   const a = im.account;
+  const isFund = /^jj/.test(String((inst.market && inst.market.code) || ''));
   const money = moneyParts(im.marketNative, inst.currency);
   const records = recordsForInstrument(instrumentId).slice().reverse();
   const flowPeriod = flowPeriodKey('instrument', instrumentId);
@@ -314,7 +342,7 @@ function renderInstrumentPage(instrumentId) {
         detailStat('持仓市值', fmtMoney(im.marketNative, { currency: inst.currency })) +
         detailStat('移动加权平均成本', fmtCost(im.avgCost, inst.currency)) +
         detailStat('摊薄成本', im.qty > 0 ? fmtCost(im.dilutedCost, inst.currency) : '—') +
-        detailStat('最新价', fmtPrice(im.price, inst.currency)) +
+        detailStat(isFund ? '最新净值' : '最新价', fmtPrice(im.price, inst.currency)) +
       '</div>' +
     '</section>' +
     instrumentChartCard(im) +
@@ -365,7 +393,7 @@ function instrumentOverviewHTML(im) {
       positionRow('累计净买入', money(im.totalBuyNative - im.totalSellNative), '累计买入金额 − 累计卖出净额') +
       positionRow('累计交易费用', money(im.totalFeesNative), '买入费用 + 卖出费用 · 已计入已实现盈亏') +
       positionRow('买入 / 卖出笔数', im.buyCount + ' / ' + im.sellCount + ' 笔', '成交记录数量') +
-      (weight == null ? '' : positionRow('账户内仓位占比', fmtPct(weight, 2, false), '持仓市值 ÷ 账户总资产')) +
+      (weight == null ? '' : positionRow('该标的持仓占比', fmtPct(weight, 2, false), '持仓市值 ÷ 账户总资产')) +
       positionRow('持有天数', im.firstDate ? im.holdingDays + ' 天' : '—', im.firstDate ? '首次买入 ' + im.firstDate : '暂无交易') +
       (inst.market ? positionRow('行情来源', esc('腾讯行情 · ' + (inst.market.label || '') + ' ' + (inst.market.symbol || '')), inst.market.lastUpdated ? '最近同步 ' + inst.market.lastUpdated : '尚未同步，可点击刷新行情') : '') +
     '</div></div>';
@@ -389,7 +417,6 @@ function positionRow(label, value, sub) {
 function instrumentChartCard(im) {
   const inst = im.inst;
   const isFund = /^jj/.test(String((inst.market && inst.market.code) || ''));
-  const unitWord = isFund ? '净值' : '价格';
   const period = Number(ui.instrumentPeriod == null ? 365 : ui.instrumentPeriod);
   const accList = accPriceRange(inst.id, period || 0);
   const hasAcc = accList.length > 2;
@@ -416,8 +443,8 @@ function instrumentChartCard(im) {
     rangeText = dateRangeLabel(accList[0][0], accList[accList.length - 1][0]);
     metricsHTML = '<div class="metrics">' +
       '<div class="metric"><div class="lab">区间累计涨幅</div><div class="val ' + pnlClass(ret) + '">' + fmtPct(ret, 2) + '</div><div class="sub">含分红</div></div>' +
-      '<div class="metric"><div class="lab">最大回撤率</div><div class="val loss">' + fmtPct(maxDd, 2) + '</div><div class="sub">累计净值</div></div>' +
-      '<div class="metric"><div class="lab">年化涨幅</div><div class="val ' + pnlClass(annualized) + '">' + fmtPct(annualized, 2) + '</div><div class="sub">含分红</div></div>' +
+      '<div class="metric"><div class="lab">区间最大回撤率</div><div class="val loss">' + fmtPct(maxDd, 2) + '</div><div class="sub">累计净值</div></div>' +
+      '<div class="metric"><div class="lab">区间年化涨幅</div><div class="val ' + pnlClass(annualized) + '">' + fmtPct(annualized, 2) + '</div><div class="sub">含分红</div></div>' +
       '<div class="metric"><div class="lab">最新累计净值</div><div class="val">' + fmtNumber(endAcc, { decimals: 4 }) + '</div><div class="sub">' + inst.currency + '</div></div>' +
     '</div>';
   } else if (mode === 'profit') {
@@ -458,9 +485,9 @@ function instrumentChartCard(im) {
     });
     rangeText = dateRangeLabel(list[0][0], list[list.length - 1][0]);
     metricsHTML = '<div class="metrics">' +
-      '<div class="metric"><div class="lab">区间' + unitWord + '涨跌幅</div><div class="val ' + pnlClass(ret) + '">' + fmtPct(ret, 2) + '</div></div>' +
+      '<div class="metric"><div class="lab">区间涨跌幅</div><div class="val ' + pnlClass(ret) + '">' + fmtPct(ret, 2) + '</div></div>' +
       '<div class="metric"><div class="lab">区间最大回撤率</div><div class="val loss">' + fmtPct(maxDd, 2) + '</div></div>' +
-      '<div class="metric"><div class="lab">年化' + unitWord + '涨跌幅</div><div class="val ' + pnlClass(annualized) + '">' + fmtPct(annualized, 2) + '</div></div>' +
+      '<div class="metric"><div class="lab">区间年化涨跌幅</div><div class="val ' + pnlClass(annualized) + '">' + fmtPct(annualized, 2) + '</div></div>' +
       '<div class="metric"><div class="lab">最新' + (isFund ? '净值' : '价') + '</div><div class="val">' + fmtPrice(endPrice, inst.currency) + '</div></div>' +
     '</div>';
   } else {

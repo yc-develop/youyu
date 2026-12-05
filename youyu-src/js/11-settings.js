@@ -54,6 +54,7 @@ function renderSettingsPage() {
     '<input type="file" id="import-file" accept=".json,application/json" style="display:none">' +
   '</div></div>' +
   '<div class="settings-group"><div class="label">关于</div><div class="settings-card">' +
+    settingRowHTML('统计口径说明', '', 'info', 'open-glossary', '组合 / 收益区间 / 账户 / 标的的指标定义', '', 'accent') +
     '<div class="setting-row"><span class="setting-icon accent">' + icon('shield') + '</span><span class="setting-main"><span class="t">本地存储</span><span class="s">所有数据保存在浏览器 localStorage，不上传服务器。清除浏览器数据会丢失账本，请定期导出备份。</span></span></div>' +
     '<div class="setting-row"><span class="setting-icon blue">' + icon('chart') + '</span><span class="setting-main"><span class="t">行情数据</span><span class="s">名称搜索来自新浪财经，最新报价来自腾讯行情；公开接口可能受网络影响，仅供估值参考。</span></span></div>' +
     '<div class="setting-row"><span class="setting-icon">' + icon('info') + '</span><span class="setting-main"><span class="t">有余 v' + APP_VERSION + '</span><span class="s">' + '为 iPhone 打造' + ' · 纯 HTML 单文件 · 本地存储</span></span></div>' +
@@ -90,6 +91,13 @@ function openBaseCurrencySheet() {
   });
 }
 
+function openGlossarySheet() {
+  const items = glossaryItems(null);
+  const body = '<div class="glossary-list">' + items.map(([name, desc]) =>
+    '<div class="glossary-item"><div class="glossary-name">' + esc(name) + '</div><div class="glossary-desc">' + esc(desc) + '</div></div>'
+  ).join('') + '</div>';
+  openSheet({ title: '统计口径说明', sub: '所有指标的定义与计算口径', body, footer: '<button class="btn ghost" data-sheet-close>关闭</button>' });
+}
 function openRatesSheet() {
   const base = baseCurrency();
   const list = Object.keys(CURRENCY_META).filter(c => c !== base);

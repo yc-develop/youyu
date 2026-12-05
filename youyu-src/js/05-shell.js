@@ -241,7 +241,7 @@ function tinyMoney(v) { return fmtMoney(v, { compact: true, decimals: 2 }); }
 function schemeChipsHTML(activeId, actionName, list) {
   const source = Array.isArray(list) ? list : schemes();
   return '<div class="scheme-strip">' + source.map(s => '<button class="chip ' + (s.id === activeId ? 'active' : '') + '" data-action="' + (actionName || 'select-scheme') + '" data-id="' + esc(s.id) + '">' + esc(s.name) + '</button>').join('') +
-    '<button class="chip add" data-action="new-scheme" aria-label="新建分组方式">' + icon('plus') + '方式</button></div>';
+    '<button class="chip add" data-action="new-scheme" aria-label="新建分组方式">' + icon('plus') + '新建分组</button></div>';
 }
 
 /* ---------- sheet / dialog ---------- */
