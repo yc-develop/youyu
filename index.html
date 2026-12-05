@@ -480,12 +480,13 @@ ul,ol{margin:0;padding:0;list-style:none}
 .donut-mini-wrap .legend-row .pct{font-size:8px;min-width:26px}
 
 /* ---------- bar list ---------- */
-.bar-list{display:flex;flex-direction:column;gap:12px;margin-top:15px}
-.bar-row .bar-top{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+.bar-list{display:flex;flex-direction:column;gap:10px;margin-top:15px}
+.bar-row .bar-top{display:flex;align-items:center;gap:6px;margin-bottom:5px}
 .bar-row .dot{width:7px;height:7px;border-radius:2px;flex:0 0 7px}
 .bar-row .name{font-size:10.5px;flex:1;color:var(--ink-2);font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bar-row .pct{font-size:10px;font-weight:650;font-variant-numeric:tabular-nums}
-.bar-row .amt{font-size:8.5px;color:var(--faint);margin-top:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar-row .pct{font-size:10px;font-weight:650;font-variant-numeric:tabular-nums;margin-left:0;min-width:34px;text-align:right}
+.bar-row .sep{color:var(--faint);font-size:9px;margin:0 2px;flex:0 0 auto}
+.bar-row .amt{margin-left:auto;font-size:9px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .bar-track{height:6px;border-radius:3px;background:rgba(255,255,255,.065);overflow:hidden;position:relative}
 .bar-fill{height:100%;border-radius:3px;min-width:2px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
 
@@ -618,8 +619,7 @@ html[data-theme="light"] .demo-stamp::after{border-color:rgba(16,24,40,.08)}
 .stats-row .val span{display:block;font-size:8.5px;margin-top:3px;font-variant-numeric:tabular-nums}
 .stats-row .chev{color:rgba(255,255,255,.18)}
 .stats-row .chev .icon{width:13px;height:13px}
-.stats-bar-row{display:block;width:100%;text-align:left;background:none;padding:12px 0;border-bottom:1px solid var(--line)}
-.stats-bar-row:last-child{border-bottom:0}
+.stats-bar-row{display:block;width:100%;text-align:left;background:none;padding:9px 0}
 .stats-bar-row:active{opacity:.8}
 
 /* ---------- rebalance ---------- */
@@ -1202,7 +1202,7 @@ body.has-overlay .toast-root{top:calc(var(--safe-top) + 14px);bottom:auto}
 .rec-val .gain,.rec-val .loss{white-space:nowrap}
 
 /* ---------- flow corrections ---------- */
-.flow-period-row{margin:12px 0 2px;gap:6px}
+.flow-period-row{margin:0;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .flow-period-row .chip{height:28px;font-size:9.5px;padding:0 10px}
 .flow-node .v{font-size:10.5px;letter-spacing:-.03em}
 .flow-node.total .v{font-size:12px}
@@ -4554,8 +4554,7 @@ function flowDiagramHTML(flow, opts) {
     periods.map(p => '<button class="chip ' + (p === periodKey ? 'active' : '') + '" data-action="set-flow-period" data-scope="' + esc(scope) + '" data-id="' + esc(id) + '" data-period="' + esc(p) + '">' + flowPeriodLabel(p) + '</button>').join('') +
     '</div>' : '';
   return '<div class="flow-card card">' +
-    '<div class="card-head" style="padding:0"><div><h2>资金流向</h2></div></div>' +
-    periodChips +
+    '<div class="card-head" style="padding:0"><div><h2>资金流向</h2></div>' + periodChips + '</div>' +
     '<div class="flow-diagram">' +
       '<svg class="flow-svg" viewBox="0 0 100 100" preserveAspectRatio="none">' +
         '<path d="M25 20 L25 27 Q25 32 31 32 L44 32 Q50 32 50 38" fill="none" stroke="rgba(255,255,255,.13)" stroke-width=".7" vector-effect="non-scaling-stroke"/>' +
@@ -5760,9 +5759,10 @@ function statsGroupRows(gb) {
     '<button class="bar-row stats-bar-row" data-action="open-group-detail" data-id="' + esc(it.id) + '">' +
       '<div class="bar-top"><span class="dot" style="background:' + it.color + '"></span>' +
         '<span class="name">' + esc(it.name) + '</span>' +
+        '<span class="amt">' + fmtMoney(it.value) + '</span>' +
+        '<span class="sep">·</span>' +
         '<span class="pct">' + (gb.total > 0 ? (it.pct * 100).toFixed(1) + '%' : '—') + '</span></div>' +
       '<div class="bar-track"><div class="bar-fill" style="width:' + (gb.total > 0 ? (it.pct * 100).toFixed(1) : 0) + '%;background:' + it.color + '"></div></div>' +
-      '<div class="amt">' + fmtMoney(it.value) + '</div>' +
     '</button>'
   ).join('') || '<div class="tiny" style="padding:20px;text-align:center">暂无分组数据</div>';
 }
@@ -5831,9 +5831,11 @@ function openGroupDetailSheet(groupId, schemeId) {
   const list = comps.length ? comps.map(c => {
     const pct = total > 0 ? c.value / total : 0;
     return '<div class="bar-row"><div class="bar-top"><span class="dot" style="background:' + (c.instrument ? c.instrument.color : (c.account.color || '#8e9aaf')) + '"></span>' +
-      '<span class="name">' + esc(c.name) + '</span><span class="pct">' + (pct * 100).toFixed(1) + '%</span></div>' +
-      '<div class="bar-track"><div class="bar-fill" style="width:' + (pct * 100).toFixed(1) + '%;background:' + (c.instrument ? c.instrument.color : (c.account.color || '#8e9aaf')) + '"></div></div>' +
-      '<div class="amt">' + fmtMoney(c.value) + '</div></div>';
+      '<span class="name">' + esc(c.name) + '</span>' +
+      '<span class="amt">' + fmtMoney(c.value) + '</span>' +
+      '<span class="sep">·</span>' +
+      '<span class="pct">' + (pct * 100).toFixed(1) + '%</span></div>' +
+      '<div class="bar-track"><div class="bar-fill" style="width:' + (pct * 100).toFixed(1) + '%;background:' + (c.instrument ? c.instrument.color : (c.account.color || '#8e9aaf')) + '"></div></div></div>';
   }).join('') : '<div class="tiny" style="padding:16px 0">这个分组还没有资产</div>';
   const body = '<div class="stat-hero" style="margin-bottom:0"><div><div class="eyebrow">' + esc(scheme.name) + ' · 分组构成</div><div class="big" style="font-size:25px">' + fmtMoney(total) + '</div><div class="cap">占组合 ' + (gb.total > 0 ? (total / gb.total * 100).toFixed(1) : '0') + '%' + ((!builtin && rebalOn) ? ' · 目标 ' + rebalanceTargetFor(scheme, g).toFixed(0) + '%' : (builtin ? '' : ' · 未设目标')) + '</div></div>' +
     '<div class="right">近一年<b class="' + (ret ? pnlClass(ret.returnPct) : '') + '">' + (ret ? fmtPct(ret.returnPct, 2) : '—') + '</b><span>区间收益率</span></div></div>' +

@@ -462,12 +462,13 @@ ul,ol{margin:0;padding:0;list-style:none}
 .donut-mini-wrap .legend-row .pct{font-size:8px;min-width:26px}
 
 /* ---------- bar list ---------- */
-.bar-list{display:flex;flex-direction:column;gap:12px;margin-top:15px}
-.bar-row .bar-top{display:flex;align-items:center;gap:7px;margin-bottom:6px}
+.bar-list{display:flex;flex-direction:column;gap:10px;margin-top:15px}
+.bar-row .bar-top{display:flex;align-items:center;gap:6px;margin-bottom:5px}
 .bar-row .dot{width:7px;height:7px;border-radius:2px;flex:0 0 7px}
 .bar-row .name{font-size:10.5px;flex:1;color:var(--ink-2);font-weight:550;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bar-row .pct{font-size:10px;font-weight:650;font-variant-numeric:tabular-nums}
-.bar-row .amt{font-size:8.5px;color:var(--faint);margin-top:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar-row .pct{font-size:10px;font-weight:650;font-variant-numeric:tabular-nums;margin-left:0;min-width:34px;text-align:right}
+.bar-row .sep{color:var(--faint);font-size:9px;margin:0 2px;flex:0 0 auto}
+.bar-row .amt{margin-left:auto;font-size:9px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
 .bar-track{height:6px;border-radius:3px;background:rgba(255,255,255,.065);overflow:hidden;position:relative}
 .bar-fill{height:100%;border-radius:3px;min-width:2px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
 
@@ -600,8 +601,7 @@ html[data-theme="light"] .demo-stamp::after{border-color:rgba(16,24,40,.08)}
 .stats-row .val span{display:block;font-size:8.5px;margin-top:3px;font-variant-numeric:tabular-nums}
 .stats-row .chev{color:rgba(255,255,255,.18)}
 .stats-row .chev .icon{width:13px;height:13px}
-.stats-bar-row{display:block;width:100%;text-align:left;background:none;padding:12px 0;border-bottom:1px solid var(--line)}
-.stats-bar-row:last-child{border-bottom:0}
+.stats-bar-row{display:block;width:100%;text-align:left;background:none;padding:9px 0}
 .stats-bar-row:active{opacity:.8}
 
 /* ---------- rebalance ---------- */
@@ -1184,7 +1184,7 @@ body.has-overlay .toast-root{top:calc(var(--safe-top) + 14px);bottom:auto}
 .rec-val .gain,.rec-val .loss{white-space:nowrap}
 
 /* ---------- flow corrections ---------- */
-.flow-period-row{margin:12px 0 2px;gap:6px}
+.flow-period-row{margin:0;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .flow-period-row .chip{height:28px;font-size:9.5px;padding:0 10px}
 .flow-node .v{font-size:10.5px;letter-spacing:-.03em}
 .flow-node.total .v{font-size:12px}
