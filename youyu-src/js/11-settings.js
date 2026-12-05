@@ -45,9 +45,7 @@ function renderSettingsPage() {
   '</div></div>' +
   '<div class="settings-group"><div class="label">数据</div><div class="settings-card">' +
     settingRowHTML('导出账本', 'JSON 备份', 'download', 'export-data', '保存账户、交易、手工价格与分组；网络历史行情不导出') +
-    settingRowHTML('复制备份 JSON', '导出无反应时使用', 'file', 'copy-data', '不含网络历史行情，复制后粘贴保存为 .json') +
     settingRowHTML('导入账本', '从备份恢复', 'upload', 'import-data', '导入会覆盖当前账本') +
-    '<a class="setting-row" href="#/import"><span class="setting-icon blue">' + icon('search') + '</span><span class="setting-main"><span class="t">截图导入</span><span class="s">从截图提取的交易文字</span></span><span class="setting-value">' + icon('chevronRight') + '</span></a>' +
     (demoMode ? settingRowHTML('退出演示', '回到我的账本', 'logout', 'switch-user', '演示账本与真实账本完全分离') : settingRowHTML('体验示例数据', '完整演示', 'sparkles', 'switch-demo', '切换到独立演示账本，不影响真实数据')) +
     (demoMode ? settingRowHTML('重置示例数据', '重新同步', 'refresh', 'reset-demo', '仅重置演示账本，不影响真实数据') : '') +
     settingRowHTML('清空账本', '从零开始', 'trash', 'clear-data', '删除所有账户与记录', '', 'danger') +
@@ -160,31 +158,6 @@ function downloadBackup() {
   a.click();
   setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 400);
   toast('备份文件已生成（不含网络历史行情）', 'success');
-}
-function copyBackup() {
-  const text = exportData();
-  const fallback = () => openBackupCopySheet(text);
-  if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
-    navigator.clipboard.writeText(text)
-      .then(() => toast('备份 JSON 已复制，粘贴到文本文件保存', 'success'))
-      .catch(fallback);
-  } else {
-    fallback();
-  }
-}
-function openBackupCopySheet(text) {
-  const wrap = openSheet({
-    title: '复制备份 JSON',
-    sub: '全选复制后，粘贴到文本文件并保存为 .json',
-    body: '<textarea id="backup-copy-text" class="backup-copy-area" readonly spellcheck="false"></textarea>',
-    footer: '<button class="btn primary" data-action="copy-backup-text">全选并复制</button>' +
-      '<button class="btn ghost" data-sheet-close>关闭</button>'
-  });
-  const ta = wrap.querySelector('#backup-copy-text');
-  if (ta) {
-    ta.value = text;
-    setTimeout(() => { ta.focus(); ta.select(); }, 120);
-  }
 }
 function triggerImport() {
   const input = $('#import-file');

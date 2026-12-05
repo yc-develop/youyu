@@ -71,15 +71,13 @@ function portfolioTrendCard(p, opts) {
   const daily = buildDailyAnalytics();
   const series = o.series || daily.total;
   const tw = twrStats(series, days || daily.n - 1);
-  const pnl = sum(series.pnls.slice(Math.max(1, daily.n - 1 - (days || daily.n - 1))));
+  const start = seriesStartIndex(series.values, days);
+  const pnl = sum(series.pnls.slice(start));
   const title = o.title || '组合走势';
   const scope = o.scopeName || '全部资产';
-  const lookback = days || daily.n - 1;
-  const start = Math.max(1, daily.n - 1 - lookback);
   let points = [];
   if (metric === 'amount') {
     let cumulative = 0;
-    points.push({ date: daily.dates[Math.max(0, start - 1)], value: 0 });
     for (let i = start; i < daily.n; i++) {
       cumulative += series.pnls[i] || 0;
       points.push({ date: daily.dates[i], value: cumulative });

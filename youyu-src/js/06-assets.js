@@ -275,9 +275,7 @@ function accountChartCard(am) {
   const n = series ? series.values.length : 0;
   let chartHTML = '', metricItems = [], rangeText = '';
   if (series && n > 2) {
-    let start = period ? Math.max(1, n - period) : 1;
-    /* 曲线从账户第一笔余额开始，而不是从账本起点拉一条多年平线 */
-    while (start < n - 1 && !(series.values[start - 1] > 0)) start++;
+    const start = seriesStartIndex(series.values, period ? period - 1 : 0);
     const ps = periodStats(series, dailyStartDateForIndex(series, start), todayKey());
     const tw = twrStats(series, period || n - 1);
     let points;

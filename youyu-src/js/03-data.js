@@ -1315,14 +1315,23 @@ function periodStats(series, startDate, endDate) {
   };
 }
 
+/* 曲线/统计的统一起点：先按回看天数算出窗口起点，再跳过账户或标的"还没出生"的空日子。
+   账户和标的通常晚于账本起点才建立，不跳过的话，金额曲线会把开户前的空档画成多年平线，
+   收益率也会被摊到整条全局时间轴上（例如两年的利息摊进 7.9 年）。
+   金额曲线、收益率曲线、账户资产曲线全部走这一处，不要再各写各的。 */
+function seriesStartIndex(values, lookbackDays) {
+  const n = values.length;
+  if (n < 2) return 0;
+  const span = lookbackDays ? Math.min(lookbackDays, n - 1) : n - 1;
+  let start = Math.max(1, n - 1 - span);
+  while (start < n - 1 && !(values[start - 1] > 0)) start++;
+  return start;
+}
+
 function twrStats(series, days) {
   const daily = buildDailyAnalytics();
   const n = series.values.length;
-  const lookback = days ? Math.min(days, n - 1) : n - 1;
-  let start = Math.max(1, n - 1 - lookback);
-  /* 账户/标的往往晚于账本起点才建立：跳过"还没出生"的空日子，
-     否则收益会被摊到整条全局时间轴上（例如两年的利息摊进 7.9 年）。 */
-  while (start < n - 1 && !(series.values[start - 1] > 0)) start++;
+  const start = seriesStartIndex(series.values, days);
   let cum = 1;
   let peak = 1;
   let maxDd = 0;
