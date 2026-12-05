@@ -109,7 +109,7 @@ function portfolioTrendCard(p, opts) {
     ],
     period: days,
     periodAction: 'set-trend-period',
-    mode: { action: 'set-trend-metric', value: metric, options: [{ value: 'amount', label: '金额' }, { value: 'percent', label: '收益率' }] }
+    mode: { action: 'set-trend-metric', value: metric, options: [{ value: 'amount', label: '累计收益' }, { value: 'percent', label: '区间收益率' }] }
   });
 }
 

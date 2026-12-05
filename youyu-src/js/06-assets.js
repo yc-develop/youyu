@@ -305,7 +305,7 @@ function accountChartCard(am) {
     metrics: metricItems,
     period: period,
     periodAction: 'set-account-period',
-    mode: { action: 'set-account-chart-mode', value: mode, options: [{ value: 'value', label: '资产' }, { value: 'return', label: '收益率' }] }
+    mode: { action: 'set-account-chart-mode', value: mode, options: [{ value: 'value', label: '资产' }, { value: 'return', label: '区间收益率' }] }
   });
 }
 function dailyStartDateForIndex(series, startIdx) {
