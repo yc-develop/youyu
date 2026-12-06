@@ -156,18 +156,6 @@ const GLOSSARY_TERMS = [
   { name: '本期净买入', scopes: ['instrument'], cat: '成本与持仓', def: '本期买入金额 − 本期卖出净额。' },
   { name: '本期交易盈亏', scopes: ['instrument'], cat: '收益与盈亏', def: '所选区间内的交易盈亏。' }
 ];
-function glossaryItems(scope) {
-  return GLOSSARY_TERMS.filter(function (t) { return !scope || t.scopes.indexOf(scope) >= 0; })
-    .map(function (t) { return [t.name, t.def]; });
-}
-function glossaryHTML(scope) {
-  const items = glossaryItems(scope);
-  return '<details class="glossary"><summary>' + icon('info') + '<span>统计口径说明</span><span class="glossary-hint"><span class="when-closed">点击展开</span><span class="when-open">点击收起</span></span></summary>' +
-    '<div class="glossary-list">' + items.map(([name, desc]) =>
-      '<div class="glossary-item"><div class="glossary-name">' + esc(name) + '</div><div class="glossary-desc">' + esc(desc) + '</div></div>'
-    ).join('') + '</div></details>';
-}
-
 /* ---------- account detail ---------- */
 function renderAccountPage(accountId) {
   const am = computeAccountMetrics(accountId);
@@ -215,7 +203,6 @@ function renderAccountPage(accountId) {
         '<div class="list-card">' + emptyBlock('这个账户还没有标的', '添加基金、股票或存单，记录买入与估值。', '<button class="btn primary sm" data-action="open-add-instrument" data-account="' + esc(a.id) + '">添加标的</button>', 'fund') + '</div>') +
     '</div>' +
     accountOverviewHTML(am) +
-    glossaryHTML('account') +
     '<div class="detail-section account-records"><div class="section-head"><div><h2>更新记录</h2><div class="sub">买入、卖出、换汇与估值更新</div></div><button class="text-btn" data-action="open-records" data-scope="account" data-id="' + esc(a.id) + '">全部 ' + records.length + '</button></div>' +
       recordsCardHTML(records, { limit: 6, moreAction: 'open-records', moreScope: 'account', id: a.id }) + '</div>' +
     '<div style="height:12px"></div>' +
@@ -349,7 +336,6 @@ function renderInstrumentPage(instrumentId) {
     instrumentChartCard(im) +
     '<div class="detail-section instrument-flow" style="margin-top:14px">' + flowDiagramHTML(instrumentFlow(instrumentId, flowPeriod), { isInstrument: true, scope: 'instrument', id: instrumentId, periodKey: flowPeriod, periods: flowPeriods('instrument', instrumentId), editable: false, currency: inst.currency }) + '</div>' +
     instrumentOverviewHTML(im) +
-    glossaryHTML('instrument') +
     '<div class="detail-section instrument-records"><div class="section-head"><div><h2>更新记录</h2><div class="sub">买入、卖出、分红与估值更新</div></div><button class="text-btn" data-action="open-records" data-scope="instrument" data-id="' + esc(inst.id) + '">全部 ' + records.length + '</button></div>' +
       recordsCardHTML(records, { limit: 7, moreAction: 'open-records', moreScope: 'instrument', id: inst.id }) + '</div>' +
     '<div style="height:12px"></div>' +
