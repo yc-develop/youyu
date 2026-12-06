@@ -89,12 +89,17 @@ function openBaseCurrencySheet() {
   });
 }
 
+const GLOSSARY_CATS = ['资产与市值', '成本与持仓', '收益与盈亏', '区间表现', '资金流', '价格与净值', '分组与再平衡'];
 function openGlossarySheet() {
-  const items = glossaryItems(null);
-  const body = '<div class="glossary-list">' + items.map(([name, desc]) =>
-    '<div class="glossary-item"><div class="glossary-name">' + esc(name) + '</div><div class="glossary-desc">' + esc(desc) + '</div></div>'
-  ).join('') + '</div>';
-  openSheet({ title: '统计口径说明', sub: '所有指标的定义与计算口径', body, footer: '<button class="btn ghost" data-sheet-close>关闭</button>' });
+  const body = GLOSSARY_CATS.map(cat => {
+    const list = GLOSSARY_TERMS.filter(t => t.cat === cat);
+    if (!list.length) return '';
+    return '<div class="form-section">' + esc(cat) + '</div>' +
+      '<div class="glossary-list">' + list.map(t =>
+        '<div class="glossary-item"><div class="glossary-name">' + esc(t.name) + '</div><div class="glossary-desc">' + esc(t.def) + '</div></div>'
+      ).join('') + '</div>';
+  }).join('');
+  openSheet({ title: '统计口径说明', sub: '按主题分类 · 所有指标的定义与计算口径', body, footer: '<button class="btn ghost" data-sheet-close>关闭</button>' });
 }
 function openRatesSheet() {
   const base = baseCurrency();

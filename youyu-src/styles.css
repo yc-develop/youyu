@@ -1184,7 +1184,7 @@ body.has-overlay .toast-root{top:calc(var(--safe-top) + 14px);bottom:auto}
 .rec-val .gain,.rec-val .loss{white-space:nowrap}
 
 /* ---------- flow corrections ---------- */
-.flow-period-row{margin:0;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.flow-period-row{margin:12px 0 2px;gap:6px}
 .flow-period-row .chip{height:28px;font-size:9.5px;padding:0 10px}
 .flow-node .v{font-size:10.5px;letter-spacing:-.03em}
 .flow-node.total .v{font-size:12px}

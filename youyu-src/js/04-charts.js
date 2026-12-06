@@ -165,7 +165,6 @@ function donutLegendHTML(items, opts) {
   if (!list.length) return '<div class="tiny" style="padding:8px 0">暂无数据</div>';
   return list.map((it, i) => {
     const pct = total > 0 ? Math.max(0, Number(it.value) || 0) / total : 0;
-    if (o.compact) return '<div class="legend-row"><span class="dot" style="background:' + (it.color || PALETTE[i % PALETTE.length]) + '"></span><span class="name">' + esc(it.name) + '</span><span class="pct">' + (pct * 100).toFixed(1) + '%</span></div>';
     return '<div class="legend-row"><span class="dot" style="background:' + (it.color || PALETTE[i % PALETTE.length]) + '"></span><span class="name">' + esc(it.name) + '</span><span class="amt">' + fmtMoney(it.value, { compact: true }) + '</span><span class="pct">' + (pct * 100).toFixed(1) + '%</span></div>';
   }).join('');
 }
@@ -229,7 +228,8 @@ function flowDiagramHTML(flow, opts) {
     periods.map(p => '<button class="chip ' + (p === periodKey ? 'active' : '') + '" data-action="set-flow-period" data-scope="' + esc(scope) + '" data-id="' + esc(id) + '" data-period="' + esc(p) + '">' + flowPeriodLabel(p) + '</button>').join('') +
     '</div>' : '';
   return '<div class="flow-card card">' +
-    '<div class="card-head" style="padding:0"><div><h2>资金流向</h2></div>' + periodChips + '</div>' +
+    '<div class="card-head" style="padding:0"><div><h2>资金流向</h2></div></div>' +
+    periodChips +
     '<div class="flow-diagram">' +
       '<svg class="flow-svg" viewBox="0 0 100 100" preserveAspectRatio="none">' +
         '<path d="M25 20 L25 27 Q25 32 31 32 L44 32 Q50 32 50 38" fill="none" stroke="rgba(255,255,255,.13)" stroke-width=".7" vector-effect="non-scaling-stroke"/>' +
