@@ -68,7 +68,7 @@ function statsGroupRows(gb) {
 function portfolioTrendCard(p, opts) {
   const o = opts || {};
   const days = Number(ui.trendPeriod == null ? 365 : ui.trendPeriod);
-  const metric = o.metric || ui.trendMetric || 'amount';
+  const metric = (o.metric || ui.trendMetric) === 'asset' ? 'asset' : 'amount';
   const daily = buildDailyAnalytics();
   const series = o.series || daily.total;
   const tw = twrStats(series, days || daily.n - 1);
@@ -83,18 +83,18 @@ function portfolioTrendCard(p, opts) {
       cumulative += series.pnls[i] || 0;
       points.push({ date: daily.dates[i], value: cumulative });
     }
-  } else {
-    points = tw.points.map(x => ({ date: x.date, value: x.value }));
+  } else if (metric === 'asset') {
+    for (let i = start; i < daily.n; i++) points.push({ date: daily.dates[i], value: series.values[i] });
   }
   let chart = '';
   if (points.length > 1) {
     chart = lineChartHTML({
       points,
-      mode: metric === 'amount' ? 'amount' : 'percent',
+      mode: metric === 'amount' ? 'amount' : 'money',
       currency: baseCurrency(),
-      color: (metric === 'amount' ? pnl : tw.totalReturn) >= 0 ? '#ff5d6c' : '#35d39a',
-      height: 174, baseline: true,
-      aria: scope + (metric === 'amount' ? '收益金额走势' : '收益率走势')
+      color: metric === 'asset' ? '#ff9f45' : (pnl >= 0 ? '#ff5d6c' : '#35d39a'),
+      height: 174, baseline: metric !== 'asset',
+      aria: scope + (metric === 'amount' ? '收益金额走势' : '资产走势')
     });
   } else chart = chartEmptyHTML('还没有足够的历史数据', 174);
   const rangeText = points.length ? dateRangeLabel(points[0].date, points[points.length - 1].date) : '';
@@ -110,7 +110,7 @@ function portfolioTrendCard(p, opts) {
     ],
     period: days,
     periodAction: 'set-trend-period',
-    mode: { action: 'set-trend-metric', value: metric, options: [{ value: 'amount', label: '累计收益' }, { value: 'percent', label: '区间收益率' }] }
+    mode: { action: 'set-trend-metric', value: metric, options: [{ value: 'amount', label: '累计收益' }, { value: 'asset', label: '资产' }] }
   });
 }
 

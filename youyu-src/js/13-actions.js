@@ -109,7 +109,7 @@ function handleAction(action, el) {
     case 'set-instrument-period': ui.instrumentPeriod = Number(d.value); refreshPage(); return;
     case 'set-instrument-chart-mode': ui.instrumentChartMode = d.value; refreshPage(); return;
     case 'set-trend-period': ui.trendPeriod = Number(d.value); refreshPage(); return;
-    case 'set-trend-metric': ui.trendMetric = d.value === 'percent' ? 'percent' : 'amount'; refreshPage(); return;
+    case 'set-trend-metric': ui.trendMetric = d.value === 'asset' ? 'asset' : 'amount'; refreshPage(); return;
     case 'set-flow-period': {
       const map = d.scope === 'account' ? (ui.flowAccountPeriod || (ui.flowAccountPeriod = {})) : (ui.flowInstrumentPeriod || (ui.flowInstrumentPeriod = {}));
       map[d.id] = d.period;

@@ -84,6 +84,7 @@ function positionGroupTitle(text) {
 }
 const GLOSSARY_TERMS = [
   { name: '组合总资产', scopes: ['portfolio'], cat: '资产与市值', def: '全部账户的可用现金与持仓市值合计，按记账本币折算。' },
+  { name: '资产', scopes: ['trend', 'account'], cat: '资产与市值', def: '所选范围（全部资产 / 分组 / 账户）的总资产随时间变化：可用现金 + 持仓市值。账户详情的资产曲线按账户原币计，日历走势按记账本币折算。' },
   { name: '可用现金', scopes: ['portfolio', 'account'], cat: '资产与市值', def: '账户内可动用现金；账户层为该账户，组合层为全部账户合计，折算为记账本币。' },
   { name: '持仓市值', scopes: ['portfolio', 'account', 'instrument'], cat: '资产与市值', def: '持仓按最新价（基金为最新净值）计算的市值；标的层为单只持仓，账户层为账户内合计，组合层为全部账户合计。' },
   { name: '浮动盈亏', scopes: ['portfolio', 'account', 'instrument'], cat: '收益与盈亏', def: '未实现盈亏：持仓市值 − 持仓成本金额；按所在层级（组合 / 账户 / 标的）汇总。' },
