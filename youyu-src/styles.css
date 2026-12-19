@@ -299,6 +299,10 @@ ul,ol{margin:0;padding:0;list-style:none}
   position:relative;transition:background .16s ease;
 }
 .account-row + .account-row{border-top:1px solid var(--line)}
+.account-row{-webkit-touch-callout:none}
+.account-row.account-dragging{position:relative;z-index:6;opacity:.88;border-radius:14px;background:rgba(255,255,255,.07);box-shadow:0 14px 30px -16px rgba(0,0,0,.65)}
+html[data-theme="light"] .account-row.account-dragging{background:#fff}
+html.account-sorting,html.account-sorting body{user-select:none;-webkit-user-select:none}
 .account-row:active{background:rgba(255,255,255,.035)}
 .acct-icon{
   width:40px;height:40px;border-radius:13px;flex:0 0 40px;
@@ -1122,6 +1126,8 @@ input[type="date"]{color-scheme:dark}
 .group-scheme-actions .btn{flex:1;height:34px;font-size:10px}
 .group-list{display:flex;flex-direction:column;gap:8px}
 .group-card{padding:13px 13px 11px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
+.group-card[data-action]{cursor:pointer}
+.group-card[data-action]:active{opacity:.85}
 .group-card-head{display:flex;align-items:flex-start;gap:9px}
 .group-color{width:8px;height:8px;border-radius:3px;flex:0 0 8px;margin-top:5px}
 .gc-main{flex:1;min-width:0}

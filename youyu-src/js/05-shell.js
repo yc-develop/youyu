@@ -158,7 +158,7 @@ function accountRowHTML(m) {
   const realized = (m.realizedNativeAccount != null ? m.realizedNativeAccount : m.realizedBase / fx);
   const floating = (m.unrealizedNative != null ? m.unrealizedNative : m.unrealized / fx);
   const pct = m.returnPctNative != null ? m.returnPctNative : m.profitPct;
-  return '<a class="account-row" href="#/account/' + encodeURIComponent(a.id) + '">' +
+  return '<a class="account-row" data-account-id="' + esc(a.id) + '" href="#/account/' + encodeURIComponent(a.id) + '">' +
     accountIconHTML(a) +
     '<div class="acct-main"><div class="acct-name">' + esc(a.name) + ' <span class="ccy">' + a.currency + '</span></div>' +
       '<div class="acct-meta"><span>累计已实现盈亏 <b class="' + pnlClass(realized) + '">' + pnlText(realized, { currency: ccy }) + '</b></span></div>' +

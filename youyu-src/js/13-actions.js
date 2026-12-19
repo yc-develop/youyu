@@ -249,10 +249,135 @@ function bindGlobalEvents() {
     if (e.key === 'Escape') closeTopSheet();
   });
 
+  bindAccountReorder();
+
   window.addEventListener('hashchange', () => {
     closeAllSheets();
     renderPage();
     window.scrollTo(0, 0);
+  });
+}
+
+/* ---------- 账户列表：长按拖动排序（仅资产页，同类型组内） ---------- */
+function applyAccountOrder(ids) {
+  if (!ids || ids.length < 2) return;
+  const map = {};
+  (state.accounts || []).forEach(a => { map[a.id] = a; });
+  const ordered = ids.map(id => map[id]).filter(Boolean);
+  if (ordered.length !== ids.length) return;
+  let k = 0;
+  state.accounts = state.accounts.map(a => (ids.indexOf(a.id) >= 0 ? ordered[k++] : a));
+  saveState();
+}
+
+function bindAccountReorder() {
+  const LONG_PRESS = 450, MOVE_TOLERANCE = 8;
+  let timer = null, dragRow = null, startY = 0, dragging = false, blockClick = false;
+
+  const rowFromEvent = t => {
+    const row = t && t.closest ? t.closest('.account-row') : null;
+    return row && row.closest('.page-assets') ? row : null;
+  };
+  const clearPress = () => { if (timer) { clearTimeout(timer); timer = null; } };
+
+  const beginDrag = () => {
+    timer = null;
+    if (!dragRow) return;
+    dragging = true;
+    dragRow.classList.add('account-dragging');
+    document.documentElement.classList.add('account-sorting');
+  };
+
+  const moveTo = y => {
+    const card = dragRow.parentElement;
+    if (!card) return;
+    const rows = Array.from(card.children).filter(n => n.classList && n.classList.contains('account-row') && n !== dragRow);
+    let before = null;
+    for (const r of rows) {
+      const rc = r.getBoundingClientRect();
+      if (y < rc.top + rc.height / 2) { before = r; break; }
+    }
+    if (before) {
+      if (dragRow.nextElementSibling !== before) card.insertBefore(dragRow, before);
+    } else if (card.lastElementChild !== dragRow) {
+      card.appendChild(dragRow);
+    }
+  };
+
+  const finishDrag = () => {
+    if (!dragRow) { dragging = false; return; }
+    const row = dragRow;
+    dragging = false; dragRow = null;
+    row.classList.remove('account-dragging');
+    document.documentElement.classList.remove('account-sorting');
+    const card = row.parentElement;
+    if (!card) return;
+    const ids = Array.from(card.children)
+      .filter(n => n.classList && n.classList.contains('account-row'))
+      .map(n => n.getAttribute('data-account-id')).filter(Boolean);
+    applyAccountOrder(ids);
+  };
+
+  document.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1 || dragging) return;
+    const row = rowFromEvent(e.target);
+    if (!row) return;
+    dragRow = row; startY = e.touches[0].clientY;
+    clearPress();
+    timer = setTimeout(beginDrag, LONG_PRESS);
+  }, { passive: true });
+
+  document.addEventListener('touchmove', e => {
+    if (dragging) { e.preventDefault(); moveTo(e.touches[0].clientY); return; }
+    if (timer && Math.abs(e.touches[0].clientY - startY) > MOVE_TOLERANCE) { clearPress(); dragRow = null; }
+  }, { passive: false });
+
+  document.addEventListener('touchend', e => {
+    clearPress();
+    if (dragging) {
+      e.preventDefault();
+      finishDrag();
+      blockClick = true;
+      setTimeout(() => { blockClick = false; }, 80);
+    } else dragRow = null;
+  }, false);
+
+  document.addEventListener('touchcancel', () => {
+    clearPress();
+    if (dragging) finishDrag(); else dragRow = null;
+  }, false);
+
+  document.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'mouse' || e.button !== 0 || dragging) return;
+    const row = rowFromEvent(e.target);
+    if (!row) return;
+    dragRow = row; startY = e.clientY;
+    clearPress();
+    timer = setTimeout(beginDrag, LONG_PRESS);
+  });
+  document.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    if (dragging) { moveTo(e.clientY); return; }
+    if (timer && Math.abs(e.clientY - startY) > MOVE_TOLERANCE) { clearPress(); dragRow = null; }
+  });
+  document.addEventListener('pointerup', e => {
+    if (e.pointerType !== 'mouse') return;
+    clearPress();
+    if (dragging) {
+      finishDrag();
+      blockClick = true;
+      setTimeout(() => { blockClick = false; }, 80);
+    } else dragRow = null;
+  });
+
+  document.addEventListener('click', e => {
+    if (!blockClick) return;
+    e.preventDefault();
+    e.stopPropagation();
+  }, true);
+
+  document.addEventListener('dragstart', e => {
+    if (e.target && e.target.closest && e.target.closest('.account-row')) e.preventDefault();
   });
 }
 
