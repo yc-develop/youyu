@@ -53,6 +53,14 @@ function normalizeState(obj) {
   obj.settings.hideAmounts = !!obj.settings.hideAmounts;
   obj.settings.hideBig = !!obj.settings.hideBig;
   obj.settings.theme = obj.settings.theme === 'dark' ? 'dark' : 'light';
+  const goalIn = obj.settings.goal || {};
+  obj.settings.goal = {
+    amount: Number(goalIn.amount) > 0 ? Number(goalIn.amount) : 10000000,
+    date: /^\d{4}-\d{2}-\d{2}$/.test(String(goalIn.date || '')) ? goalIn.date : '2037-12-31',
+    saving: Number.isFinite(Number(goalIn.saving)) ? Math.max(0, Number(goalIn.saving)) : 450000,
+    savingGrowth: Number.isFinite(Number(goalIn.savingGrowth)) ? Number(goalIn.savingGrowth) : 0.07,
+    rate: Number.isFinite(Number(goalIn.rate)) ? Number(goalIn.rate) : 0.0364
+  };
   obj.accountTypes = normalizeTypeList(obj.accountTypes, DEFAULT_ACCOUNT_TYPES, 'account');
   obj.instrumentTypes = normalizeTypeList(obj.instrumentTypes, DEFAULT_INSTRUMENT_TYPES, 'instrument');
   const validAccountTypes = new Set(obj.accountTypes.map(t => t.id));

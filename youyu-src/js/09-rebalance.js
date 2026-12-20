@@ -79,9 +79,78 @@ function renderRebalancePage() {
     '<div class="card-head" style="padding:0"><div><h2>偏离与目标区间</h2><div class="sub">竖线为目标，底色区域为 ±' + tolerance.toFixed(1) + '% 容忍带 · 点击分组查看构成</div></div></div>' +
     '<div class="reb-list">' + rebalanceRows(items, tolerance, sid) + '</div>' +
   '</section>' +
+  goalCardHTML() +
   '<div class="reb-actions"><button class="btn ghost" data-action="open-target-editor" data-scheme="' + esc(sid) + '">' + icon('sliders') + '调整目标</button>' +
     '<button class="btn primary" data-action="open-rebalance-plan" data-scheme="' + esc(sid) + '">' + icon('list') + '操作清单</button></div>' +
   '<div style="height:12px"></div>';
+}
+
+function goalProgressPlan() {
+  const g = state.settings.goal || {};
+  const amount = Number(g.amount) || 0;
+  const date = g.date || '2037-12-31';
+  const current = portfolioSummary().totalMarket;
+  const days = Math.max(0, daysBetween(todayKey(), date));
+  const years = days / 365.25;
+  const rate = Number(g.rate) || 0;
+  const saving = Number(g.saving) || 0;
+  const growth = Number(g.savingGrowth) || 0;
+  let t = current;
+  const whole = Math.floor(years);
+  for (let i = 0; i < whole; i++) t = t * (1 + rate) + saving * Math.pow(1 + growth, i);
+  t = t * Math.pow(1 + rate, Math.max(0, years - whole));
+  return {
+    amount, date, days, years, rate, saving, growth, current,
+    projected: t,
+    progress: amount > 0 ? current / amount : null,
+    gap: amount - t
+  };
+}
+
+function goalCardHTML() {
+  const g = goalProgressPlan();
+  const pct = g.progress == null ? 0 : Math.max(0, g.progress * 100);
+  const hit = g.projected >= g.amount;
+  const leftTxt = g.date <= todayKey() ? '目标日期已过' : '距 ' + g.date + ' 还有 ' + (g.years < 1 ? '不足 1 年' : Math.floor(g.years) + ' 年');
+  const projTxt = '按假设到期约 ' + fmtMoney(g.projected, { compact: true }) + (hit ? ' · 达标' : ' · 缺口 ' + fmtMoney(Math.max(0, g.gap), { compact: true }));
+  return '<section class="card pad" style="margin-top:14px">' +
+    '<div class="card-head" style="padding:0"><div><h2>目标进度</h2></div><button class="text-btn" data-action="open-goal-editor">修改</button></div>' +
+    '<div class="goal-nums"><b>' + fmtMoney(g.current) + '</b><span>/ ' + fmtMoney(g.amount) + '</span></div>' +
+    '<div class="goal-track"><div class="goal-fill" style="width:' + Math.min(100, pct).toFixed(1) + '%"></div></div>' +
+    '<div class="goal-meta"><span>' + leftTxt + '</span><span>' + pct.toFixed(1) + '%</span></div>' +
+    '<div class="goal-sub">' + projTxt + '<br>年存 ' + fmtMoney(g.saving, { compact: true }) + ' · 年存增速 ' + (g.growth * 100).toFixed(1) + '% · 年化 ' + (g.rate * 100).toFixed(2) + '%</div>' +
+  '</section>';
+}
+
+function openGoalEditorSheet() {
+  const g = state.settings.goal || {};
+  const pctText = v => (Number(v) * 100).toFixed(2).replace(/\.?0+$/, '');
+  const body = '<form id="goal-form">' +
+    fieldHTML({ id: 'goal-amount', label: '目标金额', inputmode: 'decimal', value: g.amount, unit: baseCurrency(), full: true }) +
+    fieldHTML({ id: 'goal-date', label: '目标日期', type: 'date', value: g.date, full: true }) +
+    fieldHTML({ id: 'goal-saving', label: '年存', inputmode: 'decimal', value: g.saving, unit: baseCurrency(), full: true, hint: '假设每年净存入的本金，年末计入' }) +
+    fieldHTML({ id: 'goal-growth', label: '年存增速', inputmode: 'decimal', value: pctText(g.savingGrowth), unit: '%' }) +
+    fieldHTML({ id: 'goal-rate', label: '年化假设', inputmode: 'decimal', value: pctText(g.rate), unit: '%' }) +
+  '</form>';
+  const wrap = openSheet({
+    title: '目标进度', sub: '按年存、年存增速、年化逐年模拟到目标日期',
+    body,
+    footer: '<button class="btn ghost" data-sheet-close>取消</button><button class="btn primary" data-goal-save>保存</button>'
+  });
+  wrap.querySelector('[data-goal-save]').addEventListener('click', () => {
+    const amount = parseNumber(wrap.querySelector('#goal-amount').value);
+    const date = String(wrap.querySelector('#goal-date').value || '').trim();
+    const saving = parseNumber(wrap.querySelector('#goal-saving').value);
+    const growth = parseNumber(wrap.querySelector('#goal-growth').value);
+    const rate = parseNumber(wrap.querySelector('#goal-rate').value);
+    if (!(amount > 0)) { toast('目标金额要大于 0', 'error'); return; }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { toast('请选择目标日期', 'error'); return; }
+    state.settings.goal = { amount, date, saving: Math.max(0, saving), savingGrowth: growth / 100, rate: rate / 100 };
+    saveState();
+    closeSheet(wrap);
+    refreshPage();
+    toast('目标已更新', 'success');
+  });
 }
 
 function rebalanceRows(items, tolerance, schemeId) {

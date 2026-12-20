@@ -155,7 +155,13 @@ const GLOSSARY_TERMS = [
   { name: '本期买入金额', scopes: ['instrument'], cat: '成本与持仓', def: '所选区间内的买入成交金额加买入费用。' },
   { name: '本期卖出净额', scopes: ['instrument'], cat: '成本与持仓', def: '所选区间内的卖出成交金额减卖出费用。' },
   { name: '本期净买入', scopes: ['instrument'], cat: '成本与持仓', def: '本期买入金额 − 本期卖出净额。' },
-  { name: '本期交易盈亏', scopes: ['instrument'], cat: '收益与盈亏', def: '所选区间内的交易盈亏。' }
+  { name: '本期交易盈亏', scopes: ['instrument'], cat: '收益与盈亏', def: '所选区间内的交易盈亏。' },
+  { name: '目标金额', scopes: ['trend'], cat: '目标与预测', def: '你自己设定的长期资产目标金额（记账本币）。' },
+  { name: '目标进度', scopes: ['trend'], cat: '目标与预测', def: '当前组合总资产 ÷ 目标金额。' },
+  { name: '到期预计金额', scopes: ['trend'], cat: '目标与预测', def: '按年存、年存增速、年化假设逐年模拟，到目标日期时的预计组合总资产。' },
+  { name: '年存', scopes: ['trend'], cat: '目标与预测', def: '假设每年净存入的本金，年末计入。' },
+  { name: '年存增速', scopes: ['trend'], cat: '目标与预测', def: '年存金额每年的增长率。' },
+  { name: '年化假设', scopes: ['trend'], cat: '目标与预测', def: '目标测算中使用的年化收益率，仅用于推演，不代表实际收益。' }
 ];
 /* ---------- account detail ---------- */
 function renderAccountPage(accountId) {

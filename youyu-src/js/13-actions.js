@@ -162,6 +162,7 @@ function handleAction(action, el) {
     case 'open-glossary': openGlossarySheet(); return;
     case 'open-rates': openRatesSheet(); return;
     case 'open-tolerance': openToleranceSheet(); return;
+    case 'open-goal-editor': openGoalEditorSheet(); return;
     case 'export-data': downloadBackup(); return;
     case 'import-data': triggerImport(); return;
     case 'reset-demo': closeAllSheets(); setTimeout(resetDemo, 50); return;

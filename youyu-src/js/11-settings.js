@@ -89,7 +89,7 @@ function openBaseCurrencySheet() {
   });
 }
 
-const GLOSSARY_CATS = ['资产与市值', '成本与持仓', '收益与盈亏', '区间表现', '资金流', '价格与净值', '分组与再平衡'];
+const GLOSSARY_CATS = ['资产与市值', '成本与持仓', '收益与盈亏', '区间表现', '资金流', '价格与净值', '分组与再平衡', '目标与预测'];
 function openGlossarySheet() {
   const body = GLOSSARY_CATS.map(cat => {
     const list = GLOSSARY_TERMS.filter(t => t.cat === cat);
