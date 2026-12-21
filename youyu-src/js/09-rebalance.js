@@ -95,16 +95,73 @@ function goalProgressPlan() {
   const rate = Number(g.rate) || 0;
   const saving = Number(g.saving) || 0;
   const growth = Number(g.savingGrowth) || 0;
-  let t = current;
+  const y0 = parseDay(todayKey()).getFullYear();
   const whole = Math.floor(years);
-  for (let i = 0; i < whole; i++) t = t * (1 + rate) + saving * Math.pow(1 + growth, i);
-  t = t * Math.pow(1 + rate, Math.max(0, years - whole));
+  const points = [{ year: y0, asset: current, principal: current, saving: 0 }];
+  let t = current, principal = current;
+  for (let i = 1; i <= whole; i++) {
+    const s = saving * Math.pow(1 + growth, i - 1);
+    t = t * (1 + rate) + s;
+    principal += s;
+    points.push({ year: y0 + i, asset: t, principal: principal, saving: s });
+  }
+  const rem = Math.max(0, years - whole);
+  if (rem > 0.0001) {
+    t = t * Math.pow(1 + rate, rem);
+    points[points.length - 1].asset = t;
+  }
   return {
-    amount, date, days, years, rate, saving, growth, current,
+    amount, date, days, years, rate, saving, growth, current, points,
     projected: t,
     progress: amount > 0 ? current / amount : null,
     gap: amount - t
   };
+}
+
+/* 目标推演图：三层堆叠（组合总资产 / 累计年存 / 预计投资收益）+ 目标线 */
+function goalChartHTML(g) {
+  const pts = g.points || [];
+  if (pts.length < 2) return '';
+  const W = 360, H = 180;
+  const pad = { l: 38, r: 8, t: 12, b: 20 };
+  const plotW = W - pad.l - pad.r, plotH = H - pad.t - pad.b;
+  const maxV = Math.max(g.amount, ...pts.map(p => Math.max(p.asset, p.principal))) * 1.05 || 1;
+  const x = i => pad.l + (pts.length === 1 ? 0 : i / (pts.length - 1)) * plotW;
+  const y = v => pad.t + (1 - v / maxV) * plotH;
+  const band = (top, bottom) => {
+    let d = '';
+    top.forEach((v, i) => { d += (i === 0 ? 'M' : 'L') + x(i).toFixed(2) + ',' + y(v).toFixed(2); });
+    for (let i = bottom.length - 1; i >= 0; i--) d += 'L' + x(i).toFixed(2) + ',' + y(bottom[i]).toFixed(2);
+    return d + 'Z';
+  };
+  const zero = pts.map(() => 0);
+  const cur = pts.map(() => g.current);
+  const prin = pts.map(p => p.principal);
+  const asset = pts.map(p => p.asset);
+  let grid = '', labels = '';
+  [0, 0.5, 1].forEach(f => {
+    const v = maxV * f, yy = y(v);
+    grid += '<line class="grid-line" x1="' + pad.l + '" y1="' + yy.toFixed(2) + '" x2="' + (W - pad.r) + '" y2="' + yy.toFixed(2) + '"/>';
+    labels += '<text class="axis-label" x="' + (pad.l - 6) + '" y="' + (yy + 3).toFixed(2) + '" text-anchor="end">' + esc(chartAxisText(v, 'money')) + '</text>';
+  });
+  const ty = y(g.amount);
+  const targetLine = g.amount > 0 && g.amount <= maxV
+    ? '<line x1="' + pad.l + '" y1="' + ty.toFixed(2) + '" x2="' + (W - pad.r) + '" y2="' + ty.toFixed(2) + '" stroke="#8e9aaf" stroke-width=".8" stroke-dasharray="3 3"/>' +
+      '<text class="axis-label" x="' + (W - pad.r) + '" y="' + (ty - 4).toFixed(2) + '" text-anchor="end">目标 ' + esc(fmtMoney(g.amount, { compact: true })) + '</text>'
+    : '';
+  const idx = [0, Math.floor((pts.length - 1) / 2), pts.length - 1].filter((v, i, a) => a.indexOf(v) === i);
+  idx.forEach(i => {
+    labels += '<text class="axis-label" x="' + x(i).toFixed(2) + '" y="' + (H - 6) + '" text-anchor="' + (i === 0 ? 'start' : i === pts.length - 1 ? 'end' : 'middle') + '">' + esc(String(pts[i].year)) + '</text>';
+  });
+  const assetLine = asset.map((v, i) => (i === 0 ? 'M' : 'L') + x(i).toFixed(2) + ',' + y(v).toFixed(2)).join('');
+  return '<div class="goal-chart-wrap"><svg class="chart-svg goal-chart-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="目标进度推演：组合总资产、累计年存、预计投资收益">' +
+    grid +
+    '<path d="' + band(cur, zero) + '" fill="#5b8cff" fill-opacity=".28"/>' +
+    '<path d="' + band(prin, cur) + '" fill="#ffb15c" fill-opacity=".45"/>' +
+    '<path d="' + band(asset, prin) + '" fill="#ff5d6c" fill-opacity=".45"/>' +
+    '<path class="line" d="' + assetLine + '" fill="none" stroke="#ff9f45" stroke-width="1.6"/>' +
+    targetLine + labels +
+  '</svg></div>';
 }
 
 function goalCardHTML() {
@@ -113,11 +170,25 @@ function goalCardHTML() {
   const hit = g.projected >= g.amount;
   const leftTxt = g.date <= todayKey() ? '目标日期已过' : '距 ' + g.date + ' 还有 ' + (g.years < 1 ? '不足 1 年' : Math.floor(g.years) + ' 年');
   const projTxt = '按假设到期约 ' + fmtMoney(g.projected, { compact: true }) + (hit ? ' · 达标' : ' · 缺口 ' + fmtMoney(Math.max(0, g.gap), { compact: true }));
+  const last = g.points[g.points.length - 1];
+  const savedTotal = last.principal - g.current;
+  const gainTotal = g.projected - last.principal;
+  const legend = '<div class="goal-legend">' +
+    '<span><i style="background:#5b8cff"></i>组合总资产 <b>' + fmtMoney(g.current, { compact: true }) + '</b></span>' +
+    '<span><i style="background:#ffb15c"></i>累计年存 <b>' + fmtMoney(savedTotal, { compact: true }) + '</b></span>' +
+    '<span><i style="background:#ff5d6c"></i>预计投资收益 <b>' + fmtMoney(gainTotal, { compact: true }) + '</b></span>' +
+  '</div>';
+  const saves = g.points.slice(1).map(p => p.saving);
+  const maxSave = Math.max.apply(null, saves.concat([1]));
+  const bars = saves.length ? '<div class="goal-save-row"><span class="goal-save-label">年存 ' + fmtMoney(saves[0], { compact: true }) +
+    (saves.length > 1 ? ' → ' + fmtMoney(saves[saves.length - 1], { compact: true }) : '') + '</span>' +
+    '<div class="goal-bars">' + saves.map(s => '<i style="height:' + Math.max(2, Math.round(24 * s / maxSave)) + 'px"></i>').join('') + '</div></div>' : '';
   return '<section class="card pad" style="margin-top:14px">' +
     '<div class="card-head" style="padding:0"><div><h2>目标进度</h2></div><button class="text-btn" data-action="open-goal-editor">修改</button></div>' +
     '<div class="goal-nums"><b>' + fmtMoney(g.current) + '</b><span>/ ' + fmtMoney(g.amount) + '</span></div>' +
     '<div class="goal-track"><div class="goal-fill" style="width:' + Math.min(100, pct).toFixed(1) + '%"></div></div>' +
     '<div class="goal-meta"><span>' + leftTxt + '</span><span>' + pct.toFixed(1) + '%</span></div>' +
+    goalChartHTML(g) + legend + bars +
     '<div class="goal-sub">' + projTxt + '<br>年存 ' + fmtMoney(g.saving, { compact: true }) + ' · 年存增速 ' + (g.growth * 100).toFixed(1) + '% · 年化 ' + (g.rate * 100).toFixed(2) + '%</div>' +
   '</section>';
 }

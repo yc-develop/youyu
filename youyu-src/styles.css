@@ -464,6 +464,15 @@ html.account-sorting,html.account-sorting body{user-select:none;-webkit-user-sel
 html[data-theme="light"] .goal-track{background:rgba(16,24,40,.08)}
 .goal-meta{display:flex;justify-content:space-between;gap:10px;margin-top:7px;font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
 .goal-sub{margin-top:9px;font-size:9.5px;color:var(--faint);line-height:1.65}
+.goal-chart-wrap{margin-top:12px}
+.goal-legend{display:flex;flex-wrap:wrap;gap:3px 12px;margin-top:7px;font-size:9px;color:var(--muted)}
+.goal-legend span{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.goal-legend i{width:7px;height:7px;border-radius:2px;display:inline-block}
+.goal-legend b{color:var(--ink-2);font-weight:650}
+.goal-save-row{display:flex;align-items:flex-end;gap:8px;margin-top:8px}
+.goal-save-label{font-size:8.5px;color:var(--faint);padding-bottom:2px;white-space:nowrap}
+.goal-bars{flex:1;display:flex;align-items:flex-end;gap:2px;height:26px}
+.goal-bars i{flex:1;border-radius:2px 2px 0 0;background:#ffb15c;opacity:.7}
 .donut-mini-wrap .donut-legend{width:100%;gap:6px}
 .donut-mini-wrap .legend-row{gap:4px}
 .donut-mini-wrap .legend-row .name{flex:0 1 auto}

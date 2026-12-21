@@ -161,7 +161,9 @@ const GLOSSARY_TERMS = [
   { name: '到期预计金额', scopes: ['trend'], cat: '目标与预测', def: '按年存、年存增速、年化假设逐年模拟，到目标日期时的预计组合总资产。' },
   { name: '年存', scopes: ['trend'], cat: '目标与预测', def: '假设每年净存入的本金，年末计入。' },
   { name: '年存增速', scopes: ['trend'], cat: '目标与预测', def: '年存金额每年的增长率。' },
-  { name: '年化假设', scopes: ['trend'], cat: '目标与预测', def: '目标测算中使用的年化收益率，仅用于推演，不代表实际收益。' }
+  { name: '年化假设', scopes: ['trend'], cat: '目标与预测', def: '目标测算中使用的年化收益率，仅用于推演，不代表实际收益。' },
+  { name: '累计年存', scopes: ['trend'], cat: '目标与预测', def: '从今天到目标日期，各年年存金额的累加。' },
+  { name: '预计投资收益', scopes: ['trend'], cat: '目标与预测', def: '到期预计金额 − 组合总资产 − 累计年存，即假设收益部分。' }
 ];
 /* ---------- account detail ---------- */
 function renderAccountPage(accountId) {
